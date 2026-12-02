@@ -101,7 +101,7 @@ void main() {
     });
   });
 
-  testWidgets('a visitor buys a plan and is sent to their SMS', (tester) async {
+  testWidgets('a visitor buys a plan, then chooses a password with the SMS code', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -124,9 +124,11 @@ void main() {
     expect(find.textContaining('not in the app yet'), findsOneWidget);
     await _fillDetails(tester);
 
-    final created = app.backend.requestsTo('users/create_with_phone').single;
+    final created = app.backend.requestsTo('payments/checkout').single;
+    // The plan is named, never a price: the server holds the price.
     expect(created.data, {
       'phone_number': '0780000000',
+      'planId': 'p1',
       'name': 'Test Name',
       'language': 'en',
     });
@@ -139,13 +141,28 @@ void main() {
     expect(copied, _code);
     await _reveal(tester, find.text('Check that the name shown is Samuelson.'));
 
+    // Not paid yet: the server says no, and the app does not claim otherwise.
     await _tapText(tester, 'I have paid');
-    expect(find.text('Check your SMS'), findsOneWidget);
-    // Nothing claims success: the server has not confirmed anything.
+    expect(find.textContaining('No payment received yet'), findsOneWidget);
     expect(find.text('Payment received'), findsNothing);
+    final asked = app.backend.requestsTo('payments/claim').single;
+    expect(asked.data, {
+      'phone_number': '0780000000',
+      'claimSecret': 'claim-secret-0123456789abcdef0123456789abcdef',
+      'signIn': false,
+    });
+    expect(asked.headers.containsKey('authorization'), isFalse);
 
-    await _tapText(tester, 'Log in');
-    expect(find.text('Welcome back'), findsOneWidget);
+    // The forwarded SMS arrives and the server confirms this very purchase.
+    app.backend.checkoutPaid = true;
+    await _tapText(tester, 'I have paid');
+    expect(find.text('Payment received'), findsOneWidget);
+    expect(find.textContaining('We sent a code to 0780000000'), findsOneWidget);
+    // Nobody was signed in by paying.
+    expect(app.tokens.session, isNull);
+
+    await _tapText(tester, 'Choose my password');
+    expect(find.text('Reset your password'), findsOneWidget);
     expect(find.text('0780000000'), findsOneWidget);
     _expectOnlySafeRequests(app.backend);
   });
@@ -158,12 +175,12 @@ void main() {
 
     expect(find.textContaining('Enter an MTN number'), findsOneWidget);
     expect(find.textContaining('Enter the name on'), findsOneWidget);
-    expect(app.backend.requestsTo('users/create_with_phone'), isEmpty);
+    expect(app.backend.requestsTo('payments/checkout'), isEmpty);
   });
 
   testWidgets('no code is shown if the account step fails', (tester) async {
     final backend = FakeBackend()
-      ..overrides['users/create_with_phone'] = () => failure(500);
+      ..overrides['payments/checkout'] = () => failure(500);
     await pumpApp(tester, purchases: true, saved: _english, backend: backend);
     await _visitorBuysFirstPlan(tester);
 
@@ -207,8 +224,14 @@ void main() {
 
     expect(find.text('Payment received'), findsOneWidget);
     expect(find.text('Exam attempts left: 92'), findsOneWidget);
-    // An existing account is not rewritten.
-    expect(app.backend.requestsTo('users/create_with_phone'), isEmpty);
+    // The purchase is started for the signed-in student's own number and the plan
+    // they chose; no name is sent, so their account is not rewritten.
+    final started = app.backend.requestsTo('payments/checkout').single;
+    expect(started.data, {
+      'phone_number': '0780000000',
+      'planId': 'p1',
+      'language': 'en',
+    });
 
     await _tapText(tester, 'Go to home');
     expect(find.text('92'), findsOneWidget);
@@ -255,7 +278,14 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.6;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpApp(tester, purchases: true, saved: {'locale': 'fr'});
+    // The step after paying appears once the server confirms the payment.
+    final backend = FakeBackend()..checkoutPaid = true;
+    await pumpApp(
+      tester,
+      purchases: true,
+      saved: {'locale': 'fr'},
+      backend: backend,
+    );
 
     await _visitorBuysFirstPlan(tester);
     await _reveal(tester, find.byKey(const Key('payPhoneField')));
@@ -268,7 +298,8 @@ void main() {
     await _tapText(tester, 'Continuer');
     await _tapText(tester, "J'ai payé");
 
-    expect(find.text('Consultez vos SMS'), findsOneWidget);
+    expect(find.text('Paiement reçu'), findsOneWidget);
+    expect(find.text('Choisir mon mot de passe'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

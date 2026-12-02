@@ -65,6 +65,9 @@ class FakeBackend {
   /// The account that `v1/auth/login` signs in.
   String userId = 'u1';
 
+  /// Whether the server says the purchase started by `payments/checkout` was paid.
+  bool checkoutPaid = false;
+
   /// Set to a code to make the next offline sync refuse every operation.
   String? syncRefusal;
 
@@ -189,6 +192,22 @@ class FakeBackend {
           plan('p2', 'TEST BUNDLE', 'BUNDLE', 7000),
         ],
       }),
+      'payments/checkout' => jsonResponse({
+        'success': true,
+        'data': {
+          'invoiceNumber': 'UMU-2026-000009',
+          'amountRwf': 1000,
+          'plan': {'id': 'p1', 'displayName': 'TEST DAY', 'type': 'EXAM'},
+          'expiresAt': '2026-12-01T11:00:00.000Z',
+          'validMinutes': 60,
+          'claimSecret': 'claim-secret-0123456789abcdef0123456789abcdef',
+        },
+      }, 201),
+      'payments/claim' => success(
+        checkoutPaid
+            ? {'paid': true, 'signedIn': false, 'reason': 'STATUS_ONLY'}
+            : {'paid': false},
+      ),
       'users/create_with_phone' => jsonResponse({
         'success': true,
         'data': {

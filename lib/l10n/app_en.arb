@@ -199,8 +199,8 @@
   "confirmedTitle": "Payment received",
   "confirmedMessage": "Your new access is active. A new password may arrive by SMS.",
   "goHome": "Go to home",
-  "smsTitle": "Check your SMS",
-  "smsMessage": "When your payment arrives, a password is sent to {phone}. Log in with it to see your access.",
+  "smsTitle": "Payment received",
+  "smsMessage": "We sent a code to {phone}. Use it to choose your password, then log in.",
   "@smsMessage": {
     "placeholders": {
       "phone": {
@@ -519,5 +519,7 @@
     }
   },
   "errorFileOpen": "No app on this phone can open this file.",
-  "lessonOpen": "Open lesson"
+  "lessonOpen": "Open lesson",
+  "choosePassword": "Choose my password",
+  "haveAPasswordLogIn": "I already have a password"
 }

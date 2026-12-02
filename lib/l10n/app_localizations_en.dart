@@ -395,11 +395,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goHome => 'Go to home';
 
   @override
-  String get smsTitle => 'Check your SMS';
+  String get smsTitle => 'Payment received';
 
   @override
   String smsMessage(String phone) {
-    return 'When your payment arrives, a password is sent to $phone. Log in with it to see your access.';
+    return 'We sent a code to $phone. Use it to choose your password, then log in.';
   }
 
   @override
@@ -915,4 +915,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lessonOpen => 'Open lesson';
+
+  @override
+  String get choosePassword => 'Choose my password';
+
+  @override
+  String get haveAPasswordLogIn => 'I already have a password';
 }

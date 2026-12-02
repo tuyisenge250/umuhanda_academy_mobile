@@ -36,7 +36,7 @@ After changing `lib/core/database/app_database.dart`, regenerate its code with
 `dart run build_runner build --delete-conflicting-outputs`. After changing a
 `.arb` file, run `flutter gen-l10n`.
 
-Buying from inside the app is off. To try it: add `--dart-define=PURCHASES_ENABLED=true`.
+Buying from inside the app is on (MoMo code, confirmed by the payment SMS). For a sign-in-only build add `--dart-define=PURCHASES_ENABLED=false`.
 
 ## Documents
 

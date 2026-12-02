@@ -177,7 +177,12 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await pumpApp(tester, saved: {'locale': 'en'}, token: fakeToken());
+    await pumpApp(
+      tester,
+      saved: {'locale': 'en'},
+      token: fakeToken(),
+      purchases: false,
+    );
 
     await openTab(tester, 'Account');
     for (final (entry, name) in [

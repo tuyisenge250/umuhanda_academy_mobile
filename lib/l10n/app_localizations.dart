@@ -799,13 +799,13 @@ abstract class AppLocalizations {
   /// No description provided for @smsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Check your SMS'**
+  /// **'Payment received'**
   String get smsTitle;
 
   /// No description provided for @smsMessage.
   ///
   /// In en, this message translates to:
-  /// **'When your payment arrives, a password is sent to {phone}. Log in with it to see your access.'**
+  /// **'We sent a code to {phone}. Use it to choose your password, then log in.'**
   String smsMessage(String phone);
 
   /// No description provided for @smsHelp.
@@ -1707,6 +1707,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open lesson'**
   String get lessonOpen;
+
+  /// No description provided for @choosePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose my password'**
+  String get choosePassword;
+
+  /// No description provided for @haveAPasswordLogIn.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have a password'**
+  String get haveAPasswordLogIn;
 }
 
 class _AppLocalizationsDelegate

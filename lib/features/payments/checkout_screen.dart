@@ -91,6 +91,9 @@ class _CheckoutState extends ConsumerState<_Checkout> {
   /// The number the student will pay from.
   String _payingNumber = '';
 
+  /// Proves to the server that this phone started this purchase.
+  String? _claimSecret;
+
   /// Access before paying, and after the payment is seen.
   Entitlement? _before;
   Entitlement? _after;
@@ -124,9 +127,17 @@ class _CheckoutState extends ConsumerState<_Checkout> {
     final before = await ref
         .read(paymentRepositoryProvider)
         .entitlement(widget.userId!);
+    final checkout = await ref
+        .read(paymentRepositoryProvider)
+        .startCheckout(
+          phoneNumber: profile.phoneNumber,
+          planId: widget.plan.id,
+          languageCode: ref.read(localeControllerProvider).languageCode,
+        );
     if (!mounted) return;
     setState(() {
       _before = before;
+      _claimSecret = checkout.claimSecret;
       _payingNumber = profile.phoneNumber;
       _step = _Step.pay;
     });
@@ -137,15 +148,17 @@ class _CheckoutState extends ConsumerState<_Checkout> {
     FocusScope.of(context).unfocus();
     final number = normalizeRwandanPhone(_phone.text)!;
     await _run(() async {
-      await ref
+      final checkout = await ref
           .read(paymentRepositoryProvider)
-          .prepareAccount(
+          .startCheckout(
             phoneNumber: number,
+            planId: widget.plan.id,
             name: _name.text.trim(),
             languageCode: ref.read(localeControllerProvider).languageCode,
           );
       if (!mounted) return;
       setState(() {
+        _claimSecret = checkout.claimSecret;
         _payingNumber = number;
         _step = _Step.pay;
       });
@@ -154,13 +167,24 @@ class _CheckoutState extends ConsumerState<_Checkout> {
 
   Future<void> _checkPayment() async {
     final userId = widget.userId;
-    // Without a session the server has no safe way to report the payment; the
-    // student proves it by logging in with the password sent by SMS.
+    final l10n = AppLocalizations.of(context);
+    // A visitor has no session, so the server cannot show their account. It
+    // answers the one question that matters: was THIS purchase paid? If so, an
+    // SMS code is on its way and they choose their password with it.
     if (userId == null) {
-      setState(() => _step = _Step.checkSms);
+      await _run(() async {
+        final paid = await ref
+            .read(paymentRepositoryProvider)
+            .isPaid(phoneNumber: _payingNumber, claimSecret: _claimSecret ?? '');
+        if (!mounted) return;
+        if (paid) {
+          setState(() => _step = _Step.checkSms);
+        } else {
+          setState(() => _notice = l10n.notReceived(supportPhoneNumber));
+        }
+      });
       return;
     }
-    final l10n = AppLocalizations.of(context);
     await _run(() async {
       final now = await ref.read(paymentRepositoryProvider).entitlement(userId);
       if (!mounted) return;
@@ -462,13 +486,15 @@ class _CheckoutState extends ConsumerState<_Checkout> {
         Text(l10n.smsHelp(supportPhoneNumber), textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.xxl),
         FilledButton(
-          onPressed: () => context.go(AppRoutes.signIn, extra: _payingNumber),
-          child: Text(l10n.logIn),
+          key: const Key('choosePassword'),
+          onPressed: () =>
+              context.go(AppRoutes.forgotPassword, extra: _payingNumber),
+          child: Text(l10n.choosePassword),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextButton(
-          onPressed: () => setState(() => _step = _Step.pay),
-          child: Text(l10n.showCodeAgain),
+          onPressed: () => context.go(AppRoutes.signIn, extra: _payingNumber),
+          child: Text(l10n.haveAPasswordLogIn),
         ),
       ],
     );

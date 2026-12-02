@@ -116,8 +116,8 @@
   "confirmedTitle": "Ubwishyu bwakiriwe",
   "confirmedMessage": "Uburenganzira bwawe bushya burakora. Ushobora kohererezwa ijambo ry'ibanga rishya kuri SMS.",
   "goHome": "Jya ahabanza",
-  "smsTitle": "Reba SMS",
-  "smsMessage": "Ubwishyu bwawe nibugera, ijambo ry'ibanga ryoherezwa kuri {phone}. Injira urikoresheje urebe uburenganzira bwawe.",
+  "smsTitle": "Twakiriye ubwishyu",
+  "smsMessage": "Twohereje kode kuri {phone}. Ikoreshe uhitamo ijambo ry'ibanga, hanyuma winjire.",
   "smsHelp": "Nta SMS nyuma y'iminota mike? Hamagara {phone}",
   "showCodeAgain": "Ongera werekane kode",
   "examReady": "Witeguye ikizamini?",
@@ -267,5 +267,7 @@
   "fileNeedsInternet": "Ihuze na interineti kugira ngo ubike iyi dosiye.",
   "fileSizeKb": "{kb} KB",
   "errorFileOpen": "Nta porogaramu kuri iyi telefone ishobora gufungura iyi dosiye.",
-  "lessonOpen": "Fungura isomo"
+  "lessonOpen": "Fungura isomo",
+  "choosePassword": "Hitamo ijambo ry'ibanga",
+  "haveAPasswordLogIn": "Mfite ijambo ry'ibanga"
 }

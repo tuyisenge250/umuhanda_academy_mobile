@@ -116,8 +116,8 @@
   "confirmedTitle": "Paiement reçu",
   "confirmedMessage": "Votre nouvel accès est actif. Un nouveau mot de passe peut arriver par SMS.",
   "goHome": "Aller à l'accueil",
-  "smsTitle": "Consultez vos SMS",
-  "smsMessage": "Dès réception du paiement, un mot de passe est envoyé au {phone}. Connectez-vous avec pour voir votre accès.",
+  "smsTitle": "Paiement reçu",
+  "smsMessage": "Nous avons envoyé un code au {phone}. Utilisez-le pour choisir votre mot de passe, puis connectez-vous.",
   "smsHelp": "Rien après quelques minutes ? Appelez le {phone}",
   "showCodeAgain": "Afficher à nouveau le code",
   "examReady": "Prêt pour l'examen ?",
@@ -267,5 +267,7 @@
   "fileNeedsInternet": "Connectez-vous à internet pour enregistrer ce fichier.",
   "fileSizeKb": "{kb} Ko",
   "errorFileOpen": "Aucune application ne peut ouvrir ce fichier.",
-  "lessonOpen": "Ouvrir le cours"
+  "lessonOpen": "Ouvrir le cours",
+  "choosePassword": "Choisir mon mot de passe",
+  "haveAPasswordLogIn": "J'ai déjà un mot de passe"
 }

@@ -20,9 +20,10 @@ class AppConfig {
   final String momoMerchantCode;
   final String momoRecipientName;
 
-  /// Buying from inside the app. Off for the first Android release, which is
-  /// sign-in only: students use the plans they already have, and buy on the
-  /// website. Turn on with `--dart-define=PURCHASES_ENABLED=true`.
+  /// Buying from inside the app, the same way as on the website: dial the MoMo
+  /// code, and the forwarded payment SMS confirms it. On by default. A build for
+  /// a store that does not allow this can be made sign-in only with
+  /// `--dart-define=PURCHASES_ENABLED=false`.
   final bool purchasesEnabled;
 
   /// Sent to the server so it can tell whether this build is still supported.
@@ -56,7 +57,10 @@ class AppConfig {
       'MOMO_RECIPIENT_NAME',
       defaultValue: _defaultRecipientName,
     );
-    const purchases = bool.fromEnvironment('PURCHASES_ENABLED');
+    const purchases = bool.fromEnvironment(
+      'PURCHASES_ENABLED',
+      defaultValue: true,
+    );
     const version = String.fromEnvironment(
       'APP_VERSION',
       defaultValue: defaultAppVersion,
@@ -76,7 +80,7 @@ class AppConfig {
     bool allowLocalHttp = false,
     String momoMerchantCode = _defaultMerchantCode,
     String momoRecipientName = _defaultRecipientName,
-    bool purchasesEnabled = false,
+    bool purchasesEnabled = true,
     String appVersion = defaultAppVersion,
   }) {
     // Anything but digits would change what the USSD code does.

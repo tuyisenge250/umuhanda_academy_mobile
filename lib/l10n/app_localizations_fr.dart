@@ -398,11 +398,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get goHome => 'Aller à l\'accueil';
 
   @override
-  String get smsTitle => 'Consultez vos SMS';
+  String get smsTitle => 'Paiement reçu';
 
   @override
   String smsMessage(String phone) {
-    return 'Dès réception du paiement, un mot de passe est envoyé au $phone. Connectez-vous avec pour voir votre accès.';
+    return 'Nous avons envoyé un code au $phone. Utilisez-le pour choisir votre mot de passe, puis connectez-vous.';
   }
 
   @override
@@ -922,4 +922,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get lessonOpen => 'Ouvrir le cours';
+
+  @override
+  String get choosePassword => 'Choisir mon mot de passe';
+
+  @override
+  String get haveAPasswordLogIn => 'J\'ai déjà un mot de passe';
 }

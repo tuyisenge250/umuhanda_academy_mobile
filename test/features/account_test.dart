@@ -301,15 +301,31 @@ void main() {
       expect(find.text('Confirmed'), findsOneWidget);
     });
 
-    testWidgets('sends students to the website to buy, with no buy button', (
+    testWidgets('offers to buy or renew, as the app can take payment', (
       tester,
     ) async {
       await pumpApp(tester, saved: _english, token: fakeToken());
 
       await _openFromAccount(tester, 'My plan and payments');
 
+      expect(find.byKey(const Key('myPlanBuy')), findsOneWidget);
+      expect(find.textContaining('managed on our website'), findsNothing);
+    });
+
+    testWidgets('in a sign-in-only build it sends students to the website', (
+      tester,
+    ) async {
+      await pumpApp(
+        tester,
+        saved: _english,
+        token: fakeToken(),
+        purchases: false,
+      );
+
+      await _openFromAccount(tester, 'My plan and payments');
+
       expect(find.textContaining('managed on our website'), findsOneWidget);
-      expect(find.textContaining('Buy'), findsNothing);
+      expect(find.byKey(const Key('myPlanBuy')), findsNothing);
     });
 
     testWidgets('a payment under review says so', (tester) async {

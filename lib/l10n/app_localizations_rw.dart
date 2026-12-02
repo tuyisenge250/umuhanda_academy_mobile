@@ -398,11 +398,11 @@ class AppLocalizationsRw extends AppLocalizations {
   String get goHome => 'Jya ahabanza';
 
   @override
-  String get smsTitle => 'Reba SMS';
+  String get smsTitle => 'Twakiriye ubwishyu';
 
   @override
   String smsMessage(String phone) {
-    return 'Ubwishyu bwawe nibugera, ijambo ry\'ibanga ryoherezwa kuri $phone. Injira urikoresheje urebe uburenganzira bwawe.';
+    return 'Twohereje kode kuri $phone. Ikoreshe uhitamo ijambo ry\'ibanga, hanyuma winjire.';
   }
 
   @override
@@ -923,4 +923,10 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get lessonOpen => 'Fungura isomo';
+
+  @override
+  String get choosePassword => 'Hitamo ijambo ry\'ibanga';
+
+  @override
+  String get haveAPasswordLogIn => 'Mfite ijambo ry\'ibanga';
 }

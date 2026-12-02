@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
+import '../../app/router/app_routes.dart';
+import '../../core/config/app_config.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/widgets/async_content.dart';
 import '../../core/widgets/boxes.dart';
@@ -53,7 +56,15 @@ class MyPlanScreen extends ConsumerWidget {
                         ),
                       ),
                     const SizedBox(height: AppSpacing.lg),
-                    NoticeBox(l10n.manageOnWebsite, icon: Icons.info_outline),
+                    if (ref.watch(appConfigProvider).purchasesEnabled)
+                      OutlinedButton.icon(
+                        key: const Key('myPlanBuy'),
+                        onPressed: () => context.push(AppRoutes.plans),
+                        icon: const Icon(Icons.sell_outlined),
+                        label: Text(l10n.buyOrRenew),
+                      )
+                    else
+                      NoticeBox(l10n.manageOnWebsite, icon: Icons.info_outline),
                   ],
                 ),
               ),

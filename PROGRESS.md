@@ -2,9 +2,11 @@
 
 Last updated: 2 December 2026.
 
-The first Android release is **sign-in only**: students use the account they
-already have. Buying from inside the app is switched off
-(`PURCHASES_ENABLED`, default false); the payment screens are kept for later.
+Payment works in the app the way it does on the website, because there is no MoMo
+API: the student dials the MoMo code and the forwarded payment SMS confirms it.
+The app starts a checkout first, so the server knows which plan is being bought.
+A new student then chooses a password with the SMS code. Purchasing is on by
+default; `--dart-define=PURCHASES_ENABLED=false` makes a sign-in-only build.
 
 ## Phases
 
@@ -86,7 +88,7 @@ already have. Buying from inside the app is switched off
 | `POST v1/examinations/attempts`, `GET …/attempts/{id}`, `POST …/submit`, `GET …/results[/{id}]` | Exams | no |
 | `POST v1/offline/exam-packs`, `POST v1/sync` | Offline exams, progress | no |
 | `GET v1/app/version-policy` | Update gate (before sign-in) | no |
-| `POST users/create_with_phone` | In-app payment (off) | no |
+| `POST payments/checkout`, `POST payments/claim` (`signIn:false`) | Buying a plan, and "was it paid?" for a new student | no |
 
 "Checked live" is "no" throughout: the backend changes are tested on a local
 database but not deployed. Full list: `Umuhanda_academy/docs/modernization/API.md`.
@@ -98,7 +100,7 @@ The app never calls `users/payment-status` or `accessexam`.
 
 ## Tests
 
-`flutter analyze`: no issues. `flutter test`: **255 passed**. They cover the session
+`flutter analyze`: no issues. `flutter test`: **256 passed**. They cover the session
 and refresh rules, sign-in, the device limit, recovery, sign-out, my phones, plan,
 notifications, the update gate, the exam flow online and offline, the send queue
 against a simulated server, the local database, the lesson screen, saved files,
@@ -130,7 +132,7 @@ An Android debug APK was built.
 
 - The video, "how it works", figures and testimonials were taken off the first
   screen so that it fits one screen.
-- Google Play may reject in-app MoMo payment (roadmap, risk R1). It is off.
+- Google Play may reject in-app MoMo payment for digital goods (roadmap, risk R1). Decide before the store listing.
 - Lesson exercises and quizzes have no screen yet.
 - An offline exam's time limit uses the phone's clock; the server cannot check it
   (see `Umuhanda_academy/docs/modernization/README.md`).

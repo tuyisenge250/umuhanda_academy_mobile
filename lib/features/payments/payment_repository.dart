@@ -42,27 +42,63 @@ class Entitlement {
   }
 }
 
+/// A purchase that has been started on the server.
+class Checkout {
+  const Checkout({required this.claimSecret, this.invoiceNumber});
+
+  final String claimSecret;
+  final String? invoiceNumber;
+}
+
 class PaymentRepository {
   const PaymentRepository(this._api, this._students);
 
   final ApiClient _api;
   final StudentRepository _students;
 
-  /// The website's step before paying: makes sure an account exists for the
-  /// number, so the payment can be matched to it. The returned id is ignored.
-  Future<void> prepareAccount({
+  /// Starts the purchase on the server: it makes sure there is an account for
+  /// the number and records exactly which plan is being bought, so the payment
+  /// that arrives is matched to that plan and not guessed from the amount. The
+  /// price is the plan's; none is sent from here.
+  ///
+  /// The returned secret is shown only now. It lets this phone ask later
+  /// whether this very purchase was paid.
+  Future<Checkout> startCheckout({
     required String phoneNumber,
-    required String name,
+    required String planId,
     required String languageCode,
+    String? name,
   }) async {
-    await _api.post(
-      'users/create_with_phone',
+    final data = await _api.post(
+      'payments/checkout',
       body: {
         'phone_number': phoneNumber,
-        'name': name,
+        'planId': planId,
+        'name': ?name,
         'language': languageCode,
       },
     );
+    return Checkout(
+      claimSecret: data.require<String>('claimSecret'),
+      invoiceNumber: data.optional<String>('invoiceNumber'),
+    );
+  }
+
+  /// Has the payment for this purchase arrived? It never signs anyone in.
+  Future<bool> isPaid({
+    required String phoneNumber,
+    required String claimSecret,
+  }) async {
+    final data = await _api.post(
+      'payments/claim',
+      auth: false,
+      body: {
+        'phone_number': phoneNumber,
+        'claimSecret': claimSecret,
+        'signIn': false,
+      },
+    );
+    return data['paid'] == true;
   }
 
   /// Read fresh from the server each time.

@@ -105,7 +105,7 @@ Future<TestApp> pumpApp(
   FakeBackend? backend,
   bool linksOpen = true,
   bool animations = false,
-  bool purchases = false,
+  bool purchases = true,
   DateTime Function()? now,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
