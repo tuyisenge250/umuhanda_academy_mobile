@@ -1,0 +1,50 @@
+# Umuhanda Academy (mobile)
+
+Android app for Umuhanda Academy students, built with Flutter. It uses the
+existing web API and is developed separately from the web repository.
+
+Current state: home page with plans, MoMo payment, sign-in, student home, lesson
+list and account. Lessons and exams cannot be opened yet. See
+[PROGRESS.md](PROGRESS.md).
+
+## Run
+
+Needs Flutter 3.41 or later and the Android SDK.
+
+```bash
+flutter pub get
+
+# Against the live API
+flutter run --dart-define-from-file=config/production.json
+
+# Against a local web server on this computer, from the Android emulator
+flutter run --dart-define-from-file=config/development.json
+```
+
+Without a config file the app uses the live API. Plain HTTP works only for a
+local server in debug builds. Never put secrets in `config/`.
+
+## Check
+
+```bash
+flutter analyze
+flutter test
+flutter build apk --debug
+```
+
+After changing `lib/core/database/app_database.dart`, regenerate its code with
+`dart run build_runner build --delete-conflicting-outputs`. After changing a
+`.arb` file, run `flutter gen-l10n`.
+
+Buying from inside the app is off. To try it: add `--dart-define=PURCHASES_ENABLED=true`.
+
+## Documents
+
+1. [Repository audit](docs/01-repository-audit.md)
+2. [API compatibility](docs/02-api-compatibility.md)
+3. [Architecture](docs/03-architecture.md)
+4. [Roadmap and risks](docs/04-roadmap-and-risks.md)
+5. [Backend proposals](docs/05-backend-proposals.md)
+
+`docs/private/` is ignored by git and holds security findings about the backend.
+Share it only with people who can fix them.

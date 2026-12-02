@@ -1,0 +1,57 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/network/api_client.dart';
+import 'exam_models.dart';
+
+/// Online exams. The server picks the questions, keeps the deadline and does
+/// the grading; the app only shows questions and sends answers.
+class ExamRepository {
+  const ExamRepository(this._api);
+
+  final ApiClient _api;
+
+  /// Spends one attempt. Sending the same [idempotencyKey] again returns the
+  /// same exam without spending another, so a retry after a dropped connection
+  /// is safe.
+  Future<ExamSession> start({required String idempotencyKey}) async {
+    final data = await _api.post(
+      'v1/examinations/attempts',
+      headers: {'Idempotency-Key': idempotencyKey},
+    );
+    return ExamSession.fromAttempt(data);
+  }
+
+  Future<ExamSession> resume(String attemptId) async => ExamSession.fromAttempt(
+    await _api.get('v1/examinations/attempts/${Uri.encodeComponent(attemptId)}'),
+  );
+
+  /// Sending it twice returns the same result.
+  Future<ExamResult> submit({
+    required String attemptId,
+    required Map<String, String> answers,
+    required int durationSec,
+  }) async => ExamResult.fromJson(
+    await _api.post(
+      'v1/examinations/attempts/${Uri.encodeComponent(attemptId)}/submit',
+      body: {'answers': answers, 'durationSec': durationSec},
+    ),
+  );
+
+  Future<ExamResult> result(String id) async => ExamResult.fromJson(
+    await _api.get('v1/examinations/results/${Uri.encodeComponent(id)}'),
+  );
+
+  Future<List<ResultSummary>> history() async {
+    final data = await _api.get('v1/examinations/results');
+    return data.requireObjects('results').map(ResultSummary.fromJson).toList();
+  }
+}
+
+final examRepositoryProvider = Provider<ExamRepository>(
+  (ref) => ExamRepository(ref.watch(apiClientProvider)),
+);
+
+final examHistoryProvider = FutureProvider.autoDispose
+    .family<List<ResultSummary>, String>(
+      (ref, userId) => ref.watch(examRepositoryProvider).history(),
+    );

@@ -1,0 +1,29 @@
+abstract final class AppRoutes {
+  static const home = '/';
+  static const lessons = '/lessons';
+  static const exams = '/exams';
+  static const account = '/account';
+  static const signIn = '/sign-in';
+  static const plans = '/plans';
+  static const forgotPassword = '/forgot-password';
+  static const lessonPattern = '/lesson/:id';
+  static String lesson(String id) => '/lesson/${Uri.encodeComponent(id)}';
+  static const examRun = '/exam/run';
+  static const examHistory = '/exam/history';
+  static const examResultPattern = '/exam/result/:id';
+  static String examResult(String id) =>
+      '/exam/result/${Uri.encodeComponent(id)}';
+  static const myPlan = '/my-plan';
+  static const devices = '/devices';
+  static const notifications = '/notifications';
+
+  /// The plans of one kind; [group] is a `PlanGroup` name.
+  static String plansOfKind(String group) =>
+      Uri(path: plans, queryParameters: {'group': group}).toString();
+
+  /// Route pattern; build real paths with [checkout].
+  static const checkoutPattern = '/pay/:planId';
+
+  static String checkout(String planId) =>
+      '/pay/${Uri.encodeComponent(planId)}';
+}

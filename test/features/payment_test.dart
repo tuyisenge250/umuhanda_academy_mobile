@@ -1,0 +1,274 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:umuhanda_academy/core/config/app_config.dart';
+import 'package:umuhanda_academy/core/utils/formatters.dart';
+import 'package:umuhanda_academy/features/payments/payment_repository.dart';
+
+import '../support/backend.dart';
+import '../support/pump_app.dart';
+
+const _english = {'locale': 'en'};
+const _code = '*182*8*1*912026*1000#';
+
+Future<void> _tapText(WidgetTester tester, String text) =>
+    scrollAndTap(tester, find.text(text));
+
+Future<void> _buyFirstPlan(WidgetTester tester) =>
+    scrollAndTap(tester, find.byKey(const Key('buy-p1')));
+
+/// A visitor picks "exams only" on the first screen, then the first plan.
+Future<void> _visitorBuysFirstPlan(WidgetTester tester) async {
+  await scrollAndTap(tester, find.byKey(const Key('landingExams')));
+  await _buyFirstPlan(tester);
+}
+
+Future<void> _fillDetails(
+  WidgetTester tester, {
+  String phone = '0780000000',
+  String name = 'Test Name',
+}) async {
+  await tester.enterText(find.byKey(const Key('payPhoneField')), phone);
+  await tester.enterText(find.byKey(const Key('payNameField')), name);
+  await _tapText(tester, 'Continue');
+}
+
+Future<void> _reveal(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    200,
+    scrollable: find.byType(Scrollable).hitTestable().first,
+  );
+  await settle(tester);
+}
+
+/// None of the unsafe routes may ever be called.
+void _expectOnlySafeRequests(FakeBackend backend) {
+  for (final request in backend.adapter.requests) {
+    expect(request.uri.path, isNot(contains('payment-status')));
+    expect(request.uri.path, isNot(contains('accessexam')));
+  }
+}
+
+void main() {
+  group('rules', () {
+    test('the code matches the website', () {
+      expect(momoUssdCode(merchantCode: '912026', amount: 1000), _code);
+      expect(
+        dialerLink(_code).toString(),
+        'tel:*182*8*1*912026*1000%23',
+        reason: 'an unescaped # would cut the code short',
+      );
+    });
+
+    test('prices are grouped in thousands', () {
+      expect(formatAmount(500), '500');
+      expect(formatAmount(7000), '7,000');
+      expect(formatAmount(1250000), '1,250,000');
+    });
+
+    test('a merchant code must be digits', () {
+      for (final bad in ['', '12*3', '912026#', 'abc']) {
+        expect(
+          () => AppConfig.parse(
+            'https://example.test/api',
+            momoMerchantCode: bad,
+          ),
+          throwsArgumentError,
+          reason: bad,
+        );
+      }
+    });
+
+    test('only new access counts as a processed payment', () {
+      final end = DateTime(2026, 12, 3);
+      final before = Entitlement(examAttempts: 5, examExpiresAt: end);
+      Entitlement after(int attempts, DateTime when, {String? plan}) =>
+          Entitlement(
+            examAttempts: attempts,
+            examExpiresAt: when,
+            planName: plan,
+          );
+
+      expect(before.isIncreasedBy(after(5, end)), isFalse);
+      expect(before.isIncreasedBy(after(4, end)), isFalse);
+      expect(before.isIncreasedBy(after(55, end)), isTrue);
+      expect(
+        before.isIncreasedBy(after(2, end.add(const Duration(days: 1)))),
+        isTrue,
+      );
+      expect(before.isIncreasedBy(after(5, end, plan: 'NEW')), isTrue);
+    });
+  });
+
+  testWidgets('a visitor buys a plan and is sent to their SMS', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    final app = await pumpApp(tester, purchases: true, saved: _english);
+
+    await _visitorBuysFirstPlan(tester);
+    expect(find.textContaining('not in the app yet'), findsOneWidget);
+    await _fillDetails(tester);
+
+    final created = app.backend.requestsTo('users/create_with_phone').single;
+    expect(created.data, {
+      'phone_number': '0780000000',
+      'name': 'Test Name',
+      'language': 'en',
+    });
+    expect(find.text('Dial this code from 0780000000'), findsOneWidget);
+    expect(find.text(_code), findsOneWidget);
+
+    await _tapText(tester, 'Open phone dialer');
+    expect(app.opened.single, dialerLink(_code));
+    await _tapText(tester, 'Copy code');
+    expect(copied, _code);
+    await _reveal(tester, find.text('Check that the name shown is Samuelson.'));
+
+    await _tapText(tester, 'I have paid');
+    expect(find.text('Check your SMS'), findsOneWidget);
+    // Nothing claims success: the server has not confirmed anything.
+    expect(find.text('Payment received'), findsNothing);
+
+    await _tapText(tester, 'Log in');
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('0780000000'), findsOneWidget);
+    _expectOnlySafeRequests(app.backend);
+  });
+
+  testWidgets('a number that cannot use MoMo is refused', (tester) async {
+    final app = await pumpApp(tester, purchases: true, saved: _english);
+    await _visitorBuysFirstPlan(tester);
+
+    await _fillDetails(tester, phone: '0730000000', name: '');
+
+    expect(find.textContaining('Enter an MTN number'), findsOneWidget);
+    expect(find.textContaining('Enter the name on'), findsOneWidget);
+    expect(app.backend.requestsTo('users/create_with_phone'), isEmpty);
+  });
+
+  testWidgets('no code is shown if the account step fails', (tester) async {
+    final backend = FakeBackend()
+      ..overrides['users/create_with_phone'] = () => failure(500);
+    await pumpApp(tester, purchases: true, saved: _english, backend: backend);
+    await _visitorBuysFirstPlan(tester);
+
+    await _fillDetails(tester);
+
+    expect(
+      find.text('The server had a problem. Try again later.'),
+      findsOneWidget,
+    );
+    expect(find.text(_code), findsNothing);
+  });
+
+  testWidgets('back returns to the details first', (tester) async {
+    await pumpApp(tester, purchases: true, saved: _english);
+    await _visitorBuysFirstPlan(tester);
+    await _fillDetails(tester);
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.byKey(const Key('payPhoneField')), findsOneWidget);
+  });
+
+  testWidgets('success is shown only when the server reports new access', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, purchases: true, saved: _english, token: fakeToken());
+    await _tapText(tester, 'Buy or renew a plan');
+    await _buyFirstPlan(tester);
+
+    expect(find.text('Paying for your account'), findsOneWidget);
+    expect(find.byKey(const Key('payPhoneField')), findsNothing);
+    await _tapText(tester, 'Continue');
+    await _tapText(tester, 'I have paid');
+
+    expect(find.textContaining('No payment received yet'), findsOneWidget);
+    expect(find.text('Payment received'), findsNothing);
+
+    app.backend.attempts = 92;
+    await _tapText(tester, 'I have paid');
+
+    expect(find.text('Payment received'), findsOneWidget);
+    expect(find.text('Exam attempts left: 92'), findsOneWidget);
+    // An existing account is not rewritten.
+    expect(app.backend.requestsTo('users/create_with_phone'), isEmpty);
+
+    await _tapText(tester, 'Go to home');
+    expect(find.text('92'), findsOneWidget);
+    _expectOnlySafeRequests(app.backend);
+  });
+
+  testWidgets('a failed check does not claim anything', (tester) async {
+    final app = await pumpApp(tester, purchases: true, saved: _english, token: fakeToken());
+    await _tapText(tester, 'Buy or renew a plan');
+    await _buyFirstPlan(tester);
+    await _tapText(tester, 'Continue');
+
+    app.backend.offline = true;
+    await _tapText(tester, 'I have paid');
+
+    expect(
+      find.text('Check your internet connection and try again.'),
+      findsOneWidget,
+    );
+    expect(find.text('Payment received'), findsNothing);
+    expect(find.text(_code), findsOneWidget);
+  });
+
+  testWidgets('an account without an MTN number cannot pay', (tester) async {
+    final backend = FakeBackend()..phone = '0730000000';
+    await pumpApp(
+      tester, purchases: true,
+      saved: _english,
+      token: fakeToken(),
+      backend: backend,
+    );
+    await _tapText(tester, 'Buy or renew a plan');
+    await _buyFirstPlan(tester);
+
+    expect(find.textContaining('MoMo needs an MTN number'), findsOneWidget);
+    expect(find.text('Continue'), findsNothing);
+  });
+
+  testWidgets('payment screens fit a small phone with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpApp(tester, purchases: true, saved: {'locale': 'fr'});
+
+    await _visitorBuysFirstPlan(tester);
+    await _reveal(tester, find.byKey(const Key('payPhoneField')));
+    await tester.enterText(
+      find.byKey(const Key('payPhoneField')),
+      '0780000000',
+    );
+    await _reveal(tester, find.byKey(const Key('payNameField')));
+    await tester.enterText(find.byKey(const Key('payNameField')), 'Nom');
+    await _tapText(tester, 'Continuer');
+    await _tapText(tester, "J'ai payé");
+
+    expect(find.text('Consultez vos SMS'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

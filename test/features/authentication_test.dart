@@ -1,0 +1,345 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:umuhanda_academy/core/security/jwt_claims.dart';
+import 'package:umuhanda_academy/features/authentication/phone_number.dart';
+
+import '../support/backend.dart';
+import '../support/pump_app.dart';
+
+const _english = {'locale': 'en'};
+
+Future<void> _openSignIn(WidgetTester tester) async {
+  await tester.tap(landingLogIn);
+  await settle(tester);
+}
+
+Future<void> _submit(
+  WidgetTester tester, {
+  String phone = '+250 780 000 000',
+  String password = 'A1B2C3',
+}) async {
+  await tester.enterText(find.byKey(const Key('phoneField')), phone);
+  await tester.enterText(find.byKey(const Key('passwordField')), password);
+  await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Log in'));
+}
+
+void main() {
+  group('phone number', () {
+    test('accepts the formats students type', () {
+      for (final input in [
+        '0780000000',
+        '078 000-0000',
+        '+250780000000',
+        '250780000000',
+      ]) {
+        expect(normalizeRwandanPhone(input), '0780000000', reason: input);
+      }
+      expect(normalizeRwandanPhone('0730000000'), '0730000000');
+      expect(normalizeRwandanPhone('0790000000'), '0790000000');
+    });
+
+    test('rejects what the server would reject', () {
+      for (final input in [
+        '0720000000',
+        '078000000',
+        '07800000000',
+        'abc',
+        '',
+      ]) {
+        expect(normalizeRwandanPhone(input), isNull, reason: input);
+      }
+    });
+  });
+
+  group('token claims', () {
+    test('reads the user and expiry', () {
+      final claims = JwtClaims.tryParse(
+        fakeToken(userId: 'abc', expiresAt: DateTime.utc(2027)),
+      )!;
+
+      expect(claims.userId, 'abc');
+      expect(claims.isExpiredAt(DateTime.utc(2026, 12, 31)), isFalse);
+      expect(claims.isExpiredAt(DateTime.utc(2027)), isTrue);
+    });
+
+    test('returns null for anything else', () {
+      for (final token in ['', 'abc', 'a.b.c', 'a.!!.c', 'a.e30.c']) {
+        expect(JwtClaims.tryParse(token), isNull, reason: token);
+      }
+    });
+  });
+
+  testWidgets('a guest can log in and nothing private is requested', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, saved: _english);
+
+    expect(landingLogIn, findsOneWidget);
+    expect(privateRequests(app.backend), isEmpty);
+  });
+
+  testWidgets('signing in shows the student their own information', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, saved: _english);
+
+    await _openSignIn(tester);
+    await _submit(tester);
+
+    expect(find.text('TEST STUDENT'), findsOneWidget);
+    expect(find.text('42'), findsOneWidget);
+    expect(find.textContaining('TEST PLAN until'), findsOneWidget);
+    expect(find.text('4-day streak'), findsOneWidget);
+    expect(find.text('63%'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+
+    final login = app.backend.requestsTo('v1/auth/login').single;
+    final body = login.data as Map;
+    expect(body['phone_number'], '0780000000');
+    expect(body['password'], 'A1B2C3');
+    // The phone is identified by a random install id and a generic name only.
+    final device = body['device'] as Map;
+    expect(device['installationId'], app.tokens.install);
+    expect(device['deviceName'], 'Android phone');
+    expect(device['appVersion'], '1.0.0');
+    expect(login.uri.query, isEmpty);
+    expect(
+      login.headers.containsKey('authorization'),
+      isFalse,
+      reason: 'signing in must not carry an old session',
+    );
+    expect(app.tokens.token, isNotNull);
+    expect(app.tokens.session!.refreshToken, 'refresh-1');
+    expect(
+      app.preferences.getKeys().map(app.preferences.get),
+      isNot(contains('A1B2C3')),
+    );
+  });
+
+  testWidgets('invalid input is caught before any request', (tester) async {
+    final app = await pumpApp(tester, saved: _english);
+    await _openSignIn(tester);
+
+    await _submit(tester, phone: '0720000000', password: '');
+
+    expect(find.textContaining('Enter a 10-digit number'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
+    expect(app.backend.requestsTo('v1/auth/login'), isEmpty);
+  });
+
+  for (final (status, code, message) in [
+    (401, 'INVALID_CREDENTIALS', 'Wrong phone number or password.'),
+    (429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait a minute, then try again.'),
+    (
+      403,
+      'ACCOUNT_DISABLED',
+      'This account is not active. Please contact support.',
+    ),
+    (
+      403,
+      'DEVICE_BLOCKED',
+      'This phone is blocked. Please contact support.',
+    ),
+    (429, null, 'Too many attempts. Wait a minute, then try again.'),
+    (500, null, 'The server had a problem. Try again later.'),
+  ]) {
+    testWidgets('a failed sign-in explains HTTP $status $code', (tester) async {
+      final backend = FakeBackend()
+        ..overrides['v1/auth/login'] = () => failure(status, code);
+      final app = await pumpApp(tester, saved: _english, backend: backend);
+      await _openSignIn(tester);
+
+      await _submit(tester);
+
+      expect(find.text(message), findsOneWidget);
+      // Still on the sign-in page (the heading may have scrolled out of view).
+      await tester.scrollUntilVisible(
+        find.text('Welcome back'),
+        -300,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
+      expect(find.text('Welcome back'), findsOneWidget);
+      expect(app.tokens.token, isNull);
+    });
+  }
+
+  testWidgets('a token the phone thinks is expired points at the clock', (
+    tester,
+  ) async {
+    final backend = FakeBackend()
+      ..overrides['v1/auth/login'] = () =>
+          success(tokenPair(accessExpiresAt: DateTime.utc(2020)));
+    final app = await pumpApp(tester, saved: _english, backend: backend);
+    await _openSignIn(tester);
+
+    await _submit(tester);
+
+    expect(find.textContaining('date and time'), findsOneWidget);
+    expect(app.tokens.token, isNull);
+  });
+
+  testWidgets('the account language applies when none was chosen', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(landingLogIn);
+    await settle(tester);
+
+    await tester.enterText(find.byKey(const Key('phoneField')), '0780000000');
+    await tester.enterText(find.byKey(const Key('passwordField')), 'x');
+    await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Injira'));
+
+    expect(tab('Home'), findsOneWidget);
+  });
+
+  testWidgets('a saved session opens straight to the dashboard', (
+    tester,
+  ) async {
+    await pumpApp(tester, saved: _english, token: fakeToken());
+
+    expect(find.text('TEST STUDENT'), findsOneWidget);
+  });
+
+  testWidgets('a sign-in that has run out is reported and removed', (
+    tester,
+  ) async {
+    final app = await pumpApp(
+      tester,
+      saved: _english,
+      session: fakeSession(refreshExpiresAt: DateTime.utc(2026, 11)),
+    );
+
+    expect(find.text('Your session ended. Log in again.'), findsOneWidget);
+    expect(app.tokens.token, isNull);
+    expect(privateRequests(app.backend), isEmpty);
+  });
+
+  testWidgets('an expired access token alone does not sign anyone out', (
+    tester,
+  ) async {
+    // The short-lived token ran out while the app was closed. The refresh
+    // token is still good, so the app renews it and carries on.
+    final app = await pumpApp(
+      tester,
+      saved: _english,
+      session: fakeSession(accessExpiresAt: DateTime.utc(2026, 11, 30)),
+    );
+
+    expect(find.text('TEST STUDENT'), findsOneWidget);
+    expect(find.text('Your session ended. Log in again.'), findsNothing);
+    expect(app.backend.requestsTo('v1/auth/refresh'), hasLength(1));
+    expect(app.tokens.session!.refreshToken, 'refresh-1');
+  });
+
+  testWidgets('being offline with an expired access token keeps the student '
+      'signed in', (tester) async {
+    final backend = FakeBackend()..offline = true;
+    final app = await pumpApp(
+      tester,
+      saved: _english,
+      session: fakeSession(accessExpiresAt: DateTime.utc(2026, 11, 30)),
+      backend: backend,
+    );
+
+    expect(find.text('Your session ended. Log in again.'), findsNothing);
+    expect(app.tokens.session, isNotNull);
+  });
+
+  testWidgets('a session the server revokes ends', (tester) async {
+    final backend = FakeBackend();
+    backend.overrides['results'] = () => failure(401, 'SESSION_REVOKED');
+    backend.overrides['v1/auth/refresh'] = () =>
+        failure(401, 'SESSION_REVOKED');
+    final app = await pumpApp(
+      tester,
+      saved: _english,
+      token: fakeToken(),
+      backend: backend,
+    );
+
+    expect(find.text('Your session ended. Log in again.'), findsOneWidget);
+    expect(find.text('TEST STUDENT'), findsNothing);
+    expect(app.tokens.token, isNull);
+  });
+
+  testWidgets('after logout the next student sees only their own data', (
+    tester,
+  ) async {
+    final app = await pumpApp(tester, saved: _english, token: fakeToken());
+
+    await openTab(tester, 'Account');
+    expect(find.text('TEST STUDENT'), findsOneWidget);
+    await scrollAndTap(tester, find.widgetWithText(OutlinedButton, 'Log out'));
+
+    expect(app.tokens.token, isNull);
+    expect(find.text('TEST STUDENT'), findsNothing);
+    await openTab(tester, 'Home');
+    expect(landingLogIn, findsOneWidget);
+
+    app.backend.userId = 'u2';
+    await _openSignIn(tester);
+    await _submit(tester);
+
+    expect(find.text('SECOND STUDENT'), findsOneWidget);
+    expect(find.text('TEST STUDENT'), findsNothing);
+  });
+
+  testWidgets('a dashboard that cannot load can be retried', (tester) async {
+    final backend = FakeBackend()..offline = true;
+    await pumpApp(
+      tester,
+      saved: _english,
+      token: fakeToken(),
+      backend: backend,
+    );
+
+    expect(find.text('No internet connection'), findsOneWidget);
+
+    backend.offline = false;
+    await tester.tap(find.text('Try again'));
+    await settle(tester);
+
+    expect(find.text('TEST STUDENT'), findsOneWidget);
+  });
+
+  testWidgets('an unexpected response shows a failure, not wrong figures', (
+    tester,
+  ) async {
+    final backend = FakeBackend()
+      ..overrides['subscriptions'] = () => success({'streak': 'four'});
+    await pumpApp(
+      tester,
+      saved: _english,
+      token: fakeToken(),
+      backend: backend,
+    );
+
+    expect(find.text('Could not load'), findsOneWidget);
+  });
+
+  testWidgets('screens fit a small phone with large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await pumpApp(tester, saved: {'locale': 'fr'}, token: fakeToken());
+    await tester.drag(find.byType(ListView).first, const Offset(0, -900));
+    await settle(tester);
+    await openTab(tester, 'Compte');
+    await scrollAndTap(
+      tester,
+      find.widgetWithText(OutlinedButton, 'Se déconnecter'),
+    );
+    await openTab(tester, 'Accueil');
+    await tester.tap(landingLogIn);
+    await settle(tester);
+    await scrollAndTap(
+      tester,
+      find.widgetWithText(FilledButton, 'Se connecter'),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+}

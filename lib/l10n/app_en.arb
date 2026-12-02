@@ -1,0 +1,523 @@
+{
+  "@@locale": "en",
+  "appName": "Umuhanda Academy",
+  "navHome": "Home",
+  "navLessons": "Lessons",
+  "navExams": "Exams",
+  "navAccount": "Account",
+  "language": "Language",
+  "pageNotFound": "Page not found",
+  "logIn": "Log in",
+  "logOut": "Log out",
+  "logOutNote": "Removes your login from this phone.",
+  "welcomeBack": "Welcome back",
+  "signInHint": "Log in with the phone number on your account.",
+  "phoneLabel": "Phone number",
+  "phoneRequired": "Enter your phone number.",
+  "phoneInvalid": "Enter a 10-digit number starting with 073, 078 or 079.",
+  "passwordLabel": "Password",
+  "passwordHint": "The password you chose",
+  "passwordRequired": "Enter your password.",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "passwordBySms": "After your first payment we send a code by SMS. Use it to choose your password.",
+  "forgotPassword": "Forgot your password? Call {phone}",
+  "@forgotPassword": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "callSupport": "Support: {phone}",
+  "@callSupport": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNoAccount": "No account uses this number.",
+  "errorWrongPassword": "Wrong password. Try again.",
+  "errorTooManyAttempts": "Too many attempts. Wait a minute, then try again.",
+  "errorOffline": "Check your internet connection and try again.",
+  "errorServer": "The server had a problem. Try again later.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorDeviceClock": "Check the date and time on your phone, then try again.",
+  "tryAgain": "Try again",
+  "offlineTitle": "No internet connection",
+  "loadFailedTitle": "Could not load",
+  "refreshFailed": "Could not refresh. Showing earlier information.",
+  "loading": "Loading",
+  "close": "Close",
+  "sessionEnded": "Your session ended. Log in again.",
+  "greeting": "Hello",
+  "streakDays": "{days}-day streak",
+  "@streakDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "attemptsLeft": "Exam attempts left",
+  "accessEnds": "Access ends {date}",
+  "@accessEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noExamAccess": "No active exam access",
+  "planUntil": "{plan} until {date}",
+  "@planUntil": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noLessonPlan": "No lesson plan",
+  "statExams": "Exams",
+  "statPassed": "Passed",
+  "statAverage": "Average",
+  "statBest": "Best",
+  "statsCaption": "From your last 10 exams",
+  "recentExams": "Recent exams",
+  "noExamsTitle": "No exams yet",
+  "noExamsMessage": "Your results appear here after your first exam.",
+  "passed": "Passed",
+  "notPassed": "Not passed",
+  "allCategories": "All",
+  "lessonsCompleted": "{done} of {total} lessons completed",
+  "@lessonsCompleted": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "logInForLessons": "Log in to open your lessons.",
+  "noLessonsTitle": "No lessons found",
+  "statusLocked": "Locked",
+  "statusNotStarted": "Not started",
+  "statusInProgress": "In progress",
+  "statusCompleted": "Completed",
+  "tierFree": "Free",
+  "lockedTitle": "This lesson is locked",
+  "lockedMessage": "Your plan does not include this lesson, or it has ended.",
+  "lockedGuestMessage": "Log in to see whether your plan includes this lesson.",
+  "playerComingTitle": "Lesson player not available yet",
+  "playerComingMessage": "Watching lessons in the app is still being built.",
+  "heroTitle": "Get ready to take your provisional driving exam.",
+  "heroDesc": "Practise 20 questions in 20 minutes and learn the road rules.",
+  "faqTitle": "Questions",
+  "faqRefundQuestion": "Can I get a refund?",
+  "faqRefundAnswer": "If you run into an issue within 2 hours of paying and haven't used the system, you can request a refund by calling +250786105077.",
+  "faqExamQuestion": "When can I take the exams?",
+  "faqExamAnswer": "Exams are available 24/7. You can start an exam whenever you like.",
+  "plansTitle": "Plans",
+  "plansEmpty": "No plans available right now.",
+  "planExams": "Exams only",
+  "planBundles": "Lessons and exams",
+  "taglineExam": "Exams only",
+  "taglineLearning": "Full lessons",
+  "taglineBundle": "Exams and lessons",
+  "mostPopular": "MOST POPULAR",
+  "promotion": "PROMOTION",
+  "buyNow": "Buy now",
+  "priceRwf": "{amount} RWF",
+  "@priceRwf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "buyOrRenew": "Buy or renew a plan",
+  "viewPlans": "See plans",
+  "noAccountSeePlans": "No account yet? See plans",
+  "linkFailed": "Your phone could not open this.",
+  "buyPlanTitle": "Buy a plan",
+  "planUnavailable": "This plan is no longer available",
+  "stageDetails": "Details",
+  "stagePay": "Pay",
+  "stageConfirm": "Confirm",
+  "inAppNotice": "Taking exams and watching lessons is not in the app yet. After paying, use them at umuhandawacu.com.",
+  "payPhoneLabel": "MTN number you will pay from",
+  "payPhoneInvalid": "Enter an MTN number: 10 digits starting with 078 or 079.",
+  "momoNameLabel": "Name on your MoMo account",
+  "momoNameRequired": "Enter the name on your MoMo account.",
+  "payingForAccount": "Paying for your account",
+  "mtnRequired": "MoMo needs an MTN number (078 or 079), and your account uses another. Call {phone}.",
+  "@mtnRequired": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "continueLabel": "Continue",
+  "dialInstruction": "Dial this code from {phone}",
+  "@dialInstruction": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "openDialer": "Open phone dialer",
+  "dialerFailed": "The dialer did not open. Copy the code and dial it yourself.",
+  "copyCode": "Copy code",
+  "codeCopied": "Code copied",
+  "checkRecipient": "Check that the name shown is {name}.",
+  "@checkRecipient": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "approvePin": "Confirm with your MoMo PIN. This app never asks for it.",
+  "havePaid": "I have paid",
+  "changeDetails": "Back to details",
+  "notReceived": "No payment received yet. Wait about 30 seconds and check again. If you were charged, call {phone}.",
+  "@notReceived": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmedTitle": "Payment received",
+  "confirmedMessage": "Your new access is active. A new password may arrive by SMS.",
+  "goHome": "Go to home",
+  "smsTitle": "Check your SMS",
+  "smsMessage": "When your payment arrives, a password is sent to {phone}. Log in with it to see your access.",
+  "@smsMessage": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "smsHelp": "Nothing after a few minutes? Call {phone}",
+  "@smsHelp": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "showCodeAgain": "Show the code again",
+  "examReady": "Ready for the exam?",
+  "examQuestions": "Questions",
+  "examMinutes": "Minutes",
+  "examPassMark": "To pass",
+  "examRuleOneAnswer": "Each question has exactly one correct answer.",
+  "examRuleChange": "You can change your answers before submitting.",
+  "examRuleSubmit": "Once you submit, you can't change your answers.",
+  "examInAppSoon": "Taking exams in the app is being built. For now, use the website.",
+  "openWebsite": "Open the website",
+  "moreFeatures": "+{count} more",
+  "showLess": "Show less",
+  "@moreFeatures": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forgotPasswordLink": "Forgot your password, or first time?",
+  "errorInvalidCredentials": "Wrong phone number or password.",
+  "errorAccountDisabled": "This account is not active. Please contact support.",
+  "errorDeviceBlocked": "This phone is blocked. Please contact support.",
+  "errorPurchasesNotAvailable": "Buying is not available in the app yet. Plans are managed on our website.",
+  "deviceLimitTitle": "Too many phones",
+  "deviceLimitBody": "Your account is logged in on the maximum number of phones. Choose one to remove, then log in on this phone.",
+  "deviceRemoveAndLogIn": "Remove and log in",
+  "deviceLastSeen": "Last used {date}",
+  "@deviceLastSeen": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUnnamed": "Android phone",
+  "cancel": "Cancel",
+  "recoverTitle": "Reset your password",
+  "recoverIntro": "Enter your phone number. We will send you a 6-digit code by SMS.",
+  "recoverSend": "Send code",
+  "recoverCodeSent": "We sent a code to {phone}. It works once and expires in 10 minutes.",
+  "@recoverCodeSent": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "recoverCodeLabel": "6-digit code",
+  "recoverNewPasswordLabel": "New password",
+  "recoverNewPasswordHint": "At least 8 characters",
+  "recoverSave": "Save password",
+  "recoverDone": "Password saved. Log in with your new password.",
+  "recoverBackToLogin": "Back to log in",
+  "errorCodeInvalid": "That code is not right.",
+  "errorCodeExpired": "That code has expired. Ask for a new one.",
+  "errorCodeLocked": "Too many wrong codes. Ask for a new one.",
+  "errorWeakPassword": "Use at least 8 characters.",
+  "errorWaitMoment": "Please wait a moment before asking again.",
+  "codeRequired": "Enter the 6-digit code.",
+  "devicesTitle": "My phones",
+  "devicesIntro": "These phones are logged in to your account. Remove any you do not use or do not recognise.",
+  "deviceThisPhone": "This phone",
+  "deviceRemove": "Remove",
+  "deviceRemoveConfirm": "Remove this phone? It will be logged out.",
+  "devicesEmpty": "No phones found.",
+  "myPlanTitle": "My plan and payments",
+  "examCreditsTitle": "Exam attempts",
+  "validUntil": "Valid until {date}",
+  "@validUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "learningPlanTitle": "Lessons plan",
+  "noLearningPlan": "You are on the free lessons.",
+  "paymentHistoryTitle": "Payment history",
+  "paymentsEmpty": "No payments yet.",
+  "paymentConfirmed": "Confirmed",
+  "paymentUnderReview": "Under review",
+  "paymentRejected": "Rejected",
+  "invoiceNumber": "Invoice {number}",
+  "@invoiceNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "manageOnWebsite": "Plans and payments are managed on our website. Your plan appears here after you pay.",
+  "notificationsTitle": "Notifications",
+  "notificationsEmpty": "No notifications.",
+  "notifPaymentConfirmed": "Payment received: {plan}",
+  "@notifPaymentConfirmed": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "notifNewDevice": "A new phone logged in to your account: {device}",
+  "@notifNewDevice": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "notifPasswordChanged": "Your password was changed.",
+  "notifExamPassed": "Exam result: {score} out of {total}. You passed.",
+  "@notifExamPassed": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notifExamFailed": "Exam result: {score} out of {total}. You did not pass.",
+  "@notifExamFailed": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "notifUnknown": "New notification",
+  "markAllRead": "Mark all as read",
+  "updateRequiredTitle": "Please update the app",
+  "updateRequiredBody": "This version is no longer supported. Update Umuhanda Academy from Google Play to continue.",
+  "navMyPlan": "My plan and payments",
+  "navDevices": "My phones",
+  "navNotifications": "Notifications",
+  "attemptsLeftCount": "{count} attempts left",
+  "noExamAttempts": "You have no exam attempts.",
+  "@attemptsLeftCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "examHubIntro": "20 questions, 20 minutes. You need 12 right to pass.",
+  "examStart": "Start exam",
+  "examStartNeedsAttempts": "You have no exam attempts left. Plans are managed on our website.",
+  "examStartNeedsSignIn": "Log in to take an exam.",
+  "examStartNeedsInternet": "Starting an exam needs an internet connection.",
+  "examResume": "Resume your exam",
+  "examPastResults": "Past results",
+  "examHistoryEmpty": "No exams taken yet.",
+  "examAttemptsNote": "Starting an exam uses one attempt.",
+  "examQuestionOf": "Question {n} of {total}",
+  "@examQuestionOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examTimeLeft": "{time} left",
+  "@examTimeLeft": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "examPrevious": "Previous",
+  "examNext": "Next",
+  "examFinish": "Finish",
+  "examSubmitTitle": "Submit your answers?",
+  "examSubmitBody": "{answered} of {total} answered. You cannot change them after.",
+  "@examSubmitBody": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "examSubmit": "Submit",
+  "examKeepGoing": "Keep going",
+  "examQuestionList": "Questions",
+  "examImageUnavailable": "The picture could not be loaded.",
+  "examTimeUp": "Time is up. Your answers are being sent.",
+  "examLeaveTitle": "Leave the exam?",
+  "examLeaveBody": "Your answers are saved on this phone and the clock keeps running. You can come back from the Exams page.",
+  "examLeave": "Leave",
+  "errorExamAccessDenied": "You have no exam attempts left, or your access has ended.",
+  "errorExamExpired": "The time for this exam ran out.",
+  "errorExamClosed": "This exam is already finished.",
+  "resultTitle": "Your result",
+  "resultPassed": "You passed",
+  "resultFailed": "You did not pass",
+  "resultScore": "{score} out of {total}",
+  "@resultScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "resultPassMark": "Pass mark: 12 out of 20",
+  "resultReview": "Review your answers",
+  "resultYourAnswer": "Your answer",
+  "resultCorrectAnswer": "Correct answer",
+  "resultNoAnswer": "No answer",
+  "resultCorrect": "Correct",
+  "resultWrong": "Wrong",
+  "offlineBanner": "You are offline. Saved lessons and offline exams still work.",
+  "offlineSectionTitle": "Exams without internet",
+  "offlineSectionIntro": "Get exams ready now, take them later without internet. They use your attempts straight away.",
+  "offlinePrepare": "Get exams ready for offline",
+  "offlinePreparing": "Getting exams ready…",
+  "offlineReady": "{count} exams ready",
+  "@offlineReady": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offlineUseBefore": "Take them before {date}",
+  "@offlineUseBefore": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "offlineTake": "Take an offline exam",
+  "offlineSaved": "Saved. Your result appears when you are back online.",
+  "offlineNoneReady": "No offline exams ready.",
+  "offlineWaitingResult": "Waiting to be sent",
+  "offlineNeedsRegisteredPhone": "Offline exams need you to be logged in on this phone.",
+  "errorPackAlreadyIssued": "You already have offline exams to finish. Take them first.",
+  "syncWaiting": "{count} waiting to be sent",
+  "@syncWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "Send now",
+  "syncSending": "Sending…",
+  "syncRejectedTitle": "Could not be accepted",
+  "syncRejectedExam": "An offline exam could not be accepted: {reason}",
+  "@syncRejectedExam": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "syncDismiss": "Dismiss",
+  "syncReasonExpired": "it was not sent in time",
+  "syncReasonUsed": "it was already sent",
+  "syncReasonOther": "the server refused it",
+  "syncLogoutWarning": "{count} offline exams are not sent yet. Log in on this phone later to send them.",
+  "@syncLogoutWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonVideoNeedsInternet": "Videos need an internet connection. Your saved files still work.",
+  "lessonWatchedLabel": "Watched",
+  "lessonMarkWatched": "Mark as watched",
+  "lessonVideoUnavailable": "This lesson has no video.",
+  "lessonFilesTitle": "Study files",
+  "lessonNoFiles": "No files for this lesson.",
+  "fileDownload": "Save on this phone",
+  "fileSaved": "Saved on this phone",
+  "fileOpen": "Open",
+  "fileRemove": "Remove from this phone",
+  "fileDownloading": "Saving…",
+  "fileNeedsInternet": "Connect to the internet to save this file.",
+  "fileSizeKb": "{kb} KB",
+  "@fileSizeKb": {
+    "placeholders": {
+      "kb": {
+        "type": "String"
+      }
+    }
+  },
+  "errorFileOpen": "No app on this phone can open this file.",
+  "lessonOpen": "Open lesson"
+}

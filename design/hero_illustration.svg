@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Umuhanda Academy</title>
+  <defs>
+    <linearGradient id="car" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FB923C"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FDE047"/>
+      <stop offset="0.55" stop-color="#FACC15"/>
+      <stop offset="1" stop-color="#D97706"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+    <clipPath id="cupClip"><path d="M62 52 H122 V80 Q122 112 92 118 Q62 112 62 80 Z"/></clipPath>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#0F172A" flood-opacity="0.18"/>
+    </filter>
+    <style>
+      .carBob,.brake,.score,.trophy,.rays,.shineBar,.spark,.tassel,.wobble,.cf,.hoverCar,.hoverTrophy,.hoverSheet { transform-box: fill-box; }
+      .dash { stroke-dasharray: 18 26; animation: road 0.9s linear infinite; }
+      @keyframes road { to { stroke-dashoffset: -44; } }
+      .carBob { transform-origin: 50% 100%; animation: bob 0.6s ease-in-out infinite alternate; }
+      @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+      .brake { animation: brake 2.4s ease-in-out infinite; }
+      @keyframes brake { 0%,70%,100% { opacity: 1; } 80%,90% { opacity: 0.45; } }
+      .tick { stroke-dasharray: 26; stroke-dashoffset: 26; animation: tick 4s ease-out infinite; }
+      .t2 { animation-delay: 0.35s; } .t3 { animation-delay: 0.7s; }
+      @keyframes tick { 0%,8% { stroke-dashoffset: 26; } 22%,88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 26; } }
+      .score { animation: pop 4s ease-out infinite; transform-origin: 50% 50%; }
+      @keyframes pop { 0%,30% { opacity: 0; transform: scale(0.4); } 38% { opacity: 1; transform: scale(1.2); } 44%,88% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+      .trophy { transform-origin: 50% 100%; animation: float 2.2s ease-in-out infinite; }
+      @keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+      .rays { transform-origin: 50% 50%; animation: spin 12s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .shineBar { animation: shine 2.6s ease-in-out infinite; }
+      @keyframes shine { 0%,40% { transform: translateX(-70px) skewX(-20deg); } 75%,100% { transform: translateX(90px) skewX(-20deg); } }
+      .spark { transform-origin: 50% 50%; animation: twinkle 1.6s ease-in-out infinite; }
+      .s2 { animation-delay: 0.5s; } .s3 { animation-delay: 1s; } .s4 { animation-delay: 0.25s; }
+      @keyframes twinkle { 0%,100% { transform: scale(0.3); opacity: 0.2; } 50% { transform: scale(1); opacity: 1; } }
+      .tassel { transform-origin: 50% 0%; animation: swing 1.8s ease-in-out infinite alternate; }
+      @keyframes swing { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+      .wobble { transform-origin: 50% 100%; animation: wob 3s ease-in-out infinite; }
+      @keyframes wob { 0%,80%,100% { transform: rotate(0); } 85% { transform: rotate(-5deg); } 90% { transform: rotate(4deg); } 95% { transform: rotate(-2deg); } }
+      .cf { animation: fall linear infinite; opacity: 0.95; }
+      @keyframes fall { from { transform: translateY(-60px) rotate(0deg); } to { transform: translateY(560px) rotate(540deg); } }
+      .hoverCar, .hoverTrophy, .hoverSheet { transition: transform 0.35s cubic-bezier(.34,1.56,.64,1); transform-origin: 50% 100%; }
+      svg:hover .hoverCar { transform: translateY(-14px) scale(1.04); }
+      svg:hover .hoverTrophy { transform: scale(1.15); }
+      svg:hover .hoverSheet { transform: rotate(4deg); }
+      svg:hover .dash { animation-duration: 0.4s; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .tick { stroke-dashoffset: 0; } }
+    </style>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#FFFFFF"/>
+    <path d="M0 300 Q130 262 256 280 T512 286 V512 H0 Z" fill="#DBEAFE"/>
+
+    <!-- confetti -->
+    <g>
+      <rect class="cf" x="40"  y="0" width="10" height="5" rx="1.5" fill="#F97316" style="animation-duration:5.5s;animation-delay:-1s"/>
+      <rect class="cf" x="150" y="0" width="8"  height="8" rx="4"   fill="#1B55A5" style="animation-duration:6.5s;animation-delay:-3s"/>
+      <rect class="cf" x="230" y="0" width="10" height="5" rx="1.5" fill="#22C55E" style="animation-duration:5s;animation-delay:-2s"/>
+      <rect class="cf" x="300" y="0" width="7"  height="7" rx="1.5" fill="#FACC15" style="animation-duration:6s;animation-delay:-4.5s"/>
+      <rect class="cf" x="372" y="0" width="10" height="5" rx="1.5" fill="#DC2626" style="animation-duration:5.8s;animation-delay:-0.5s"/>
+      <rect class="cf" x="460" y="0" width="8"  height="8" rx="4"   fill="#F97316" style="animation-duration:6.8s;animation-delay:-2.5s"/>
+      <rect class="cf" x="100" y="0" width="7"  height="7" rx="1.5" fill="#FACC15" style="animation-duration:7s;animation-delay:-5s"/>
+      <rect class="cf" x="420" y="0" width="10" height="5" rx="1.5" fill="#1B55A5" style="animation-duration:5.2s;animation-delay:-3.8s"/>
+      <rect class="cf" x="190" y="0" width="8"  height="8" rx="4"   fill="#DC2626" style="animation-duration:6.2s;animation-delay:-1.8s"/>
+    </g>
+
+    <!-- road -->
+    <path d="M70 512 L230 282 H282 L442 512 Z" fill="#0F172A"/>
+    <path d="M70 512 L230 282 H238 L92 512 Z" fill="#FFFFFF" fill-opacity="0.18"/>
+    <path d="M420 512 L274 282 H282 L442 512 Z" fill="#FFFFFF" fill-opacity="0.18"/>
+    <path class="dash" d="M256 290 V512" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round" fill="none"/>
+
+    <!-- warning sign -->
+    <g class="wobble">
+      <rect x="66" y="270" width="8" height="130" rx="3" fill="#64748B"/>
+      <g filter="url(#sh)">
+        <polygon points="70,206 112,278 28,278" fill="#FFFFFF" stroke="#DC2626" stroke-width="10" stroke-linejoin="round"/>
+      </g>
+      <path d="M70 230 v24" stroke="#0F172A" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="70" cy="266" r="4.5" fill="#0F172A"/>
+    </g>
+
+    <!-- speed limit sign -->
+    <g class="wobble" style="animation-delay:1.5s">
+      <rect x="438" y="268" width="8" height="132" rx="3" fill="#64748B"/>
+      <g filter="url(#sh)">
+        <circle cx="442" cy="236" r="38" fill="#FFFFFF" stroke="#DC2626" stroke-width="10"/>
+      </g>
+      <text x="442" y="248" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="32" font-weight="800" fill="#0F172A">40</text>
+    </g>
+
+    <!-- WIN: trophy -->
+    <g class="hoverTrophy">
+      <g class="rays" opacity="0.55">
+        <g fill="#FDE68A">
+          <path d="M92 86 L80 10 H104 Z"/>
+          <path d="M92 86 L80 10 H104 Z" transform="rotate(45 92 86)"/>
+          <path d="M92 86 L80 10 H104 Z" transform="rotate(90 92 86)"/>
+          <path d="M92 86 L80 10 H104 Z" transform="rotate(135 92 86)"/>
+          <path d="M92 86 L80 10 H104 Z" transform="rotate(180 92 86)"/>
+          <path d="M92 86 L80 10 H104 Z" transform="rotate(225 92 86)"/>
+          <path d="M92 86 L80 10 H104 Z" transform="rotate(270 92 86)"/>
+          <path d="M92 86 L80 10 H104 Z" transform="rotate(315 92 86)"/>
+        </g>
+      </g>
+      <g class="trophy" filter="url(#sh)">
+        <path d="M64 60 H48 Q42 60 42 68 Q42 92 70 96" fill="none" stroke="#D97706" stroke-width="7" stroke-linecap="round"/>
+        <path d="M120 60 H136 Q142 60 142 68 Q142 92 114 96" fill="none" stroke="#D97706" stroke-width="7" stroke-linecap="round"/>
+        <path d="M62 52 H122 V80 Q122 112 92 118 Q62 112 62 80 Z" fill="url(#gold)"/>
+        <g clip-path="url(#cupClip)">
+          <rect class="shineBar" x="60" y="44" width="22" height="80" fill="url(#shine)"/>
+        </g>
+        <path d="M92 66 l5 10 11 1.5 -8 7.5 2 11 -10 -5.5 -10 5.5 2 -11 -8 -7.5 11 -1.5 z" fill="#FFFFFF" fill-opacity="0.9"/>
+        <rect x="85" y="116" width="14" height="16" fill="#D97706"/>
+        <rect x="70" y="130" width="44" height="10" rx="3" fill="#FACC15"/>
+        <rect x="64" y="138" width="56" height="12" rx="4" fill="#1B3C6E"/>
+      </g>
+      <rect x="40" y="158" width="104" height="28" rx="14" fill="#F97316"/>
+      <text x="92" y="177" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800" fill="#FFFFFF">Watsinze!</text>
+    </g>
+
+    <!-- sparkles -->
+    <g fill="#FACC15">
+      <path class="spark"    d="M30 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z"/>
+      <path class="spark s2" d="M158 28 l2.5 6.5 6.5 2.5 -6.5 2.5 -2.5 6.5 -2.5 -6.5 -6.5 -2.5 6.5 -2.5 z"/>
+      <path class="spark s3" d="M160 128 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z"/>
+      <path class="spark s4" d="M470 120 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 z" fill="#F97316"/>
+    </g>
+
+    <!-- exam sheet + cap -->
+    <g class="hoverSheet">
+      <g filter="url(#sh)">
+        <g transform="rotate(-6 256 150)">
+          <rect x="186" y="70" width="140" height="170" rx="14" fill="#FFFFFF" stroke="#DBEAFE" stroke-width="3"/>
+          <rect x="226" y="60" width="60" height="22" rx="8" fill="#94A3B8"/>
+        </g>
+      </g>
+      <g transform="rotate(-6 256 150)">
+        <rect x="204" y="104" width="24" height="24" rx="6" fill="#DCFCE7"/>
+        <path class="tick" d="M209 116 l5 5 10-11" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="238" y="110" width="70" height="10" rx="5" fill="#CBD5E1"/>
+        <rect x="204" y="142" width="24" height="24" rx="6" fill="#DCFCE7"/>
+        <path class="tick t2" d="M209 154 l5 5 10-11" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="238" y="148" width="56" height="10" rx="5" fill="#CBD5E1"/>
+        <rect x="204" y="180" width="24" height="24" rx="6" fill="#DCFCE7"/>
+        <path class="tick t3" d="M209 192 l5 5 10-11" fill="none" stroke="#16A34A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="238" y="186" width="64" height="10" rx="5" fill="#CBD5E1"/>
+        <text class="score" x="306" y="228" text-anchor="end" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="800" fill="#1B55A5">20/20</text>
+      </g>
+      <g filter="url(#sh)" transform="rotate(14 330 78)">
+        <path d="M330 46 L382 70 L330 94 L278 70 Z" fill="#0F172A"/>
+        <path d="M300 82 V102 Q330 118 360 102 V82 L330 96 Z" fill="#1E293B"/>
+        <g class="tassel">
+          <path d="M372 75 V104" stroke="#F97316" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="372" cy="108" r="6" fill="#F97316"/>
+        </g>
+      </g>
+    </g>
+
+    <!-- car -->
+    <ellipse cx="256" cy="492" rx="118" ry="12" fill="#000000" fill-opacity="0.35"/>
+    <g class="hoverCar">
+      <g class="carBob">
+        <rect x="160" y="440" width="40" height="54" rx="9" fill="#111827"/>
+        <rect x="312" y="440" width="40" height="54" rx="9" fill="#111827"/>
+        <path d="M168 372 h-22 a6 6 0 0 0 -6 6 v8 a6 6 0 0 0 6 6 h24 z" fill="#EA580C"/>
+        <path d="M344 372 h22 a6 6 0 0 1 6 6 v8 a6 6 0 0 1 -6 6 h-24 z" fill="#EA580C"/>
+        <path d="M182 392 L198 336 Q202 322 218 322 H294 Q310 322 314 336 L330 392 Z" fill="url(#car)"/>
+        <path d="M196 388 L208 344 Q211 334 222 334 H290 Q301 334 304 344 L316 388 Z" fill="#1E3A5F"/>
+        <path d="M214 386 L232 338 H252 L234 386 Z" fill="#FFFFFF" fill-opacity="0.25"/>
+        <path d="M152 404 Q152 384 172 384 H340 Q360 384 360 404 V448 Q360 462 346 462 H166 Q152 462 152 448 Z" fill="url(#car)"/>
+        <path d="M166 400 H346" stroke="#C2410C" stroke-width="3" stroke-linecap="round"/>
+        <g class="brake">
+          <path d="M160 408 H210 V428 H166 Q160 428 160 422 Z" fill="#DC2626"/>
+          <rect x="166" y="412" width="20" height="8" rx="3" fill="#FCA5A5"/>
+          <path d="M352 408 H302 V428 H346 Q352 428 352 422 Z" fill="#DC2626"/>
+          <rect x="326" y="412" width="20" height="8" rx="3" fill="#FCA5A5"/>
+        </g>
+        <rect x="222" y="410" width="68" height="28" rx="5" fill="#FFFFFF" stroke="#C2410C" stroke-width="2"/>
+        <text x="256" y="432" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="900" fill="#DC2626">L</text>
+        <rect x="152" y="446" width="208" height="20" rx="8" fill="#1F2937"/>
+        <rect x="240" y="452" width="32" height="6" rx="3" fill="#475569"/>
+        <rect x="320" y="462" width="16" height="8" rx="3" fill="#94A3B8"/>
+      </g>
+    </g>
+  </g>
+</svg>
