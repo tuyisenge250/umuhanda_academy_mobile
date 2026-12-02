@@ -322,10 +322,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stageConfirm => 'Confirmer';
 
   @override
-  String get inAppNotice =>
-      'Les examens et les cours ne sont pas encore dans l\'application. Après le paiement, utilisez-les sur umuhandawacu.com.';
-
-  @override
   String get payPhoneLabel => 'Numéro MTN utilisé pour payer';
 
   @override
@@ -391,19 +387,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get confirmedTitle => 'Paiement reçu';
 
   @override
-  String get confirmedMessage =>
-      'Votre nouvel accès est actif. Un nouveau mot de passe peut arriver par SMS.';
+  String get confirmedMessage => 'Votre nouvel accès est actif.';
 
   @override
   String get goHome => 'Aller à l\'accueil';
 
   @override
   String get smsTitle => 'Paiement reçu';
-
-  @override
-  String smsMessage(String phone) {
-    return 'Nous avons envoyé un code au $phone. Utilisez-le pour choisir votre mot de passe, puis connectez-vous.';
-  }
 
   @override
   String smsHelp(String phone) {
@@ -924,8 +914,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lessonOpen => 'Ouvrir le cours';
 
   @override
-  String get choosePassword => 'Choisir mon mot de passe';
+  String get paidHasPassword =>
+      'Connectez-vous avec votre mot de passe pour voir votre accès.';
 
   @override
-  String get haveAPasswordLogIn => 'J\'ai déjà un mot de passe';
+  String paidChooseLater(String phone) {
+    return 'Nous avons envoyé un code au $phone. Pour vous reconnecter une autre fois, utilisez « Mot de passe oublié, ou première fois ? » et choisissez votre mot de passe avec ce code.';
+  }
+
+  @override
+  String get errorNotAvailableYet =>
+      'Ce service n\'est pas encore disponible sur le serveur. Réessayez plus tard.';
 }

@@ -322,10 +322,6 @@ class AppLocalizationsRw extends AppLocalizations {
   String get stageConfirm => 'Kwemeza';
 
   @override
-  String get inAppNotice =>
-      'Gukora ibizamini no kureba amasomo ntibiraboneka muri porogaramu. Nyuma yo kwishyura, bikoreshe kuri umuhandawacu.com.';
-
-  @override
   String get payPhoneLabel => 'Nimero ya MTN uzishyuriraho';
 
   @override
@@ -391,19 +387,13 @@ class AppLocalizationsRw extends AppLocalizations {
   String get confirmedTitle => 'Ubwishyu bwakiriwe';
 
   @override
-  String get confirmedMessage =>
-      'Uburenganzira bwawe bushya burakora. Ushobora kohererezwa ijambo ry\'ibanga rishya kuri SMS.';
+  String get confirmedMessage => 'Uburenganzira bwawe bushya burakora.';
 
   @override
   String get goHome => 'Jya ahabanza';
 
   @override
   String get smsTitle => 'Twakiriye ubwishyu';
-
-  @override
-  String smsMessage(String phone) {
-    return 'Twohereje kode kuri $phone. Ikoreshe uhitamo ijambo ry\'ibanga, hanyuma winjire.';
-  }
 
   @override
   String smsHelp(String phone) {
@@ -925,8 +915,15 @@ class AppLocalizationsRw extends AppLocalizations {
   String get lessonOpen => 'Fungura isomo';
 
   @override
-  String get choosePassword => 'Hitamo ijambo ry\'ibanga';
+  String get paidHasPassword =>
+      'Injira ukoresheje ijambo ry\'ibanga ryawe urebe uburenganzira bwawe.';
 
   @override
-  String get haveAPasswordLogIn => 'Mfite ijambo ry\'ibanga';
+  String paidChooseLater(String phone) {
+    return 'Twohereje kode kuri $phone. Kugira ngo uzongere kwinjira, koresha \"Wibagiwe ijambo ry\'ibanga, cyangwa ni ubwa mbere?\" uhitamo ijambo ry\'ibanga ukoresheje iyo kode.';
+  }
+
+  @override
+  String get errorNotAvailableYet =>
+      'Iyi serivisi ntirashyirwa kuri seriveri. Ongera ugerageze nyuma.';
 }

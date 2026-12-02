@@ -58,6 +58,25 @@ class AuthController extends AsyncNotifier<AuthState> {
     state = AsyncData(SignedIn(result.session));
   }
 
+  /// "I have paid", for someone who is not signed in. If the server signs this phone in,
+  /// the app becomes signed in with it.
+  Future<PurchaseClaim> claimPurchase({
+    required String phoneNumber,
+    required String claimSecret,
+  }) async {
+    final result = await ref
+        .read(authRepositoryProvider)
+        .claimPurchase(phoneNumber: phoneNumber, claimSecret: claimSecret);
+    final session = result.session;
+    if (session != null) {
+      await ref
+          .read(localeControllerProvider.notifier)
+          .adoptAccountLanguage(result.accountLanguage);
+      state = AsyncData(SignedIn(session));
+    }
+    return result;
+  }
+
   Future<void> signOut() async {
     await ref.read(authRepositoryProvider).signOut();
     state = const AsyncData(SignedOut());

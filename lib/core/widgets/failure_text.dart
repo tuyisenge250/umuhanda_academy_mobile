@@ -15,6 +15,8 @@ String failureMessage(AppLocalizations l10n, Object error) {
     AppFailure(code: 'PURCHASES_NOT_AVAILABLE') =>
       l10n.errorPurchasesNotAvailable,
     AppFailure(code: 'DEVICE_CLOCK') => l10n.errorDeviceClock,
+    // A 404 with no code is the server saying the route itself does not exist.
+    NotFoundFailure(code: null) => l10n.errorNotAvailableYet,
     NetworkFailure() => l10n.errorOffline,
     RateLimitedFailure() => l10n.errorTooManyAttempts,
     ServerFailure() => l10n.errorServer,

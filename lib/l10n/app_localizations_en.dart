@@ -319,10 +319,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stageConfirm => 'Confirm';
 
   @override
-  String get inAppNotice =>
-      'Taking exams and watching lessons is not in the app yet. After paying, use them at umuhandawacu.com.';
-
-  @override
   String get payPhoneLabel => 'MTN number you will pay from';
 
   @override
@@ -388,19 +384,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmedTitle => 'Payment received';
 
   @override
-  String get confirmedMessage =>
-      'Your new access is active. A new password may arrive by SMS.';
+  String get confirmedMessage => 'Your new access is active.';
 
   @override
   String get goHome => 'Go to home';
 
   @override
   String get smsTitle => 'Payment received';
-
-  @override
-  String smsMessage(String phone) {
-    return 'We sent a code to $phone. Use it to choose your password, then log in.';
-  }
 
   @override
   String smsHelp(String phone) {
@@ -917,8 +907,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonOpen => 'Open lesson';
 
   @override
-  String get choosePassword => 'Choose my password';
+  String get paidHasPassword => 'Log in with your password to see your access.';
 
   @override
-  String get haveAPasswordLogIn => 'I already have a password';
+  String paidChooseLater(String phone) {
+    return 'We sent a code to $phone. To log in another time, use \"Forgot your password, or first time?\" and choose your password with that code.';
+  }
+
+  @override
+  String get errorNotAvailableYet =>
+      'This is not available on the server yet. Please try again later.';
 }

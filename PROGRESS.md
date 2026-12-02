@@ -5,7 +5,7 @@ Last updated: 2 December 2026.
 Payment works in the app the way it does on the website, because there is no MoMo
 API: the student dials the MoMo code and the forwarded payment SMS confirms it.
 The app starts a checkout first, so the server knows which plan is being bought.
-A new student then chooses a password with the SMS code. Purchasing is on by
+As on the website, paying signs a new student in, and the SMS code lets them choose a password for next time. Purchasing is on by
 default; `--dart-define=PURCHASES_ENABLED=false` makes a sign-in-only build.
 
 ## Phases
@@ -88,7 +88,7 @@ default; `--dart-define=PURCHASES_ENABLED=false` makes a sign-in-only build.
 | `POST v1/examinations/attempts`, `GET …/attempts/{id}`, `POST …/submit`, `GET …/results[/{id}]` | Exams | no |
 | `POST v1/offline/exam-packs`, `POST v1/sync` | Offline exams, progress | no |
 | `GET v1/app/version-policy` | Update gate (before sign-in) | no |
-| `POST payments/checkout`, `POST payments/claim` (`signIn:false`) | Buying a plan, and "was it paid?" for a new student | no |
+| `POST payments/checkout`, `POST v1/payments/claim` | Buying a plan, and signing a new student in once it is paid | no |
 
 "Checked live" is "no" throughout: the backend changes are tested on a local
 database but not deployed. Full list: `Umuhanda_academy/docs/modernization/API.md`.
@@ -100,7 +100,7 @@ The app never calls `users/payment-status` or `accessexam`.
 
 ## Tests
 
-`flutter analyze`: no issues. `flutter test`: **256 passed**. They cover the session
+`flutter analyze`: no issues. `flutter test`: **259 passed**. They cover the session
 and refresh rules, sign-in, the device limit, recovery, sign-out, my phones, plan,
 notifications, the update gate, the exam flow online and offline, the send queue
 against a simulated server, the local database, the lesson screen, saved files,

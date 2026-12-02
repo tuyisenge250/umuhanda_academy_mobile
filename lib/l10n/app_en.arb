@@ -150,7 +150,6 @@
   "stageDetails": "Details",
   "stagePay": "Pay",
   "stageConfirm": "Confirm",
-  "inAppNotice": "Taking exams and watching lessons is not in the app yet. After paying, use them at umuhandawacu.com.",
   "payPhoneLabel": "MTN number you will pay from",
   "payPhoneInvalid": "Enter an MTN number: 10 digits starting with 078 or 079.",
   "momoNameLabel": "Name on your MoMo account",
@@ -197,17 +196,9 @@
     }
   },
   "confirmedTitle": "Payment received",
-  "confirmedMessage": "Your new access is active. A new password may arrive by SMS.",
+  "confirmedMessage": "Your new access is active.",
   "goHome": "Go to home",
   "smsTitle": "Payment received",
-  "smsMessage": "We sent a code to {phone}. Use it to choose your password, then log in.",
-  "@smsMessage": {
-    "placeholders": {
-      "phone": {
-        "type": "String"
-      }
-    }
-  },
   "smsHelp": "Nothing after a few minutes? Call {phone}",
   "@smsHelp": {
     "placeholders": {
@@ -520,6 +511,14 @@
   },
   "errorFileOpen": "No app on this phone can open this file.",
   "lessonOpen": "Open lesson",
-  "choosePassword": "Choose my password",
-  "haveAPasswordLogIn": "I already have a password"
+  "paidHasPassword": "Log in with your password to see your access.",
+  "paidChooseLater": "We sent a code to {phone}. To log in another time, use \"Forgot your password, or first time?\" and choose your password with that code.",
+  "@paidChooseLater": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "errorNotAvailableYet": "This is not available on the server yet. Please try again later."
 }

@@ -147,8 +147,9 @@ class _State extends ConsumerState<ForgotPasswordScreen> {
                           labelText: l10n.recoverNewPasswordLabel,
                           helperText: l10n.recoverNewPasswordHint,
                         ),
-                        validator: (v) =>
-                            (v ?? '').length < 8 ? l10n.errorWeakPassword : null,
+                        validator: (v) => (v ?? '').length < 8
+                            ? l10n.errorWeakPassword
+                            : null,
                       ),
                     ],
                     if (_error != null) ...[
@@ -182,7 +183,9 @@ class _State extends ConsumerState<ForgotPasswordScreen> {
                       child: _busy
                           ? const SizedBox.square(
                               dimension: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2.5),
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                              ),
                             )
                           : Text(
                               _step == _Step.phone

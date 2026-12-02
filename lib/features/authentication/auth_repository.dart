@@ -57,6 +57,25 @@ List<KnownDevice>? devicesToReplace(AppFailure failure) {
   return list.map(KnownDevice.tryParse).whereType<KnownDevice>().toList();
 }
 
+/// What the server said about a purchase.
+class PurchaseClaim {
+  const PurchaseClaim({
+    required this.paid,
+    this.session,
+    this.accountLanguage,
+    this.reason,
+  });
+
+  final bool paid;
+
+  /// Set when this phone was signed in by the payment.
+  final Session? session;
+  final String? accountLanguage;
+
+  /// Why a paid purchase did not sign anyone in (for example `HAS_PASSWORD`).
+  final String? reason;
+}
+
 class AuthRepository {
   const AuthRepository({
     required this.api,
@@ -71,6 +90,31 @@ class AuthRepository {
   final Clock now;
   final AppConfig config;
   final DeviceDescription device;
+
+  Map<String, Object?> _deviceBody(String installationId) => {
+    'installationId': installationId,
+    'deviceName': device.name,
+    'osVersion': device.osVersion,
+    'appVersion': config.appVersion,
+  };
+
+  /// Reads a sign-in answer, keeps its tokens, and says who is signed in.
+  Future<({Session session, String? accountLanguage})> _adopt(Json data) async {
+    final session = SessionRefresher.sessionFromTokens(data);
+    // A phone whose clock is far wrong would think every token is expired.
+    if (!now().isBefore(session.accessExpiresAt)) {
+      throw const RejectedFailure(code: deviceClockCode);
+    }
+    final language = data.require<Json>('user').optional<String>('language');
+    await store.write(session);
+    return (
+      session: Session(
+        userId: session.userId,
+        expiresAt: session.refreshExpiresAt,
+      ),
+      accountLanguage: language,
+    );
+  }
 
   /// Signs in and stores the tokens. The password is not kept anywhere.
   ///
@@ -89,28 +133,39 @@ class AuthRepository {
       body: {
         'phone_number': phoneNumber,
         'password': password,
-        'device': {
-          'installationId': await store.installationId(),
-          'deviceName': device.name,
-          'osVersion': device.osVersion,
-          'appVersion': config.appVersion,
-        },
+        'device': _deviceBody(await store.installationId()),
         'revokeDeviceId': ?revokeDeviceId,
       },
     );
-    final session = SessionRefresher.sessionFromTokens(data);
-    // A phone whose clock is far wrong would think every token is expired.
-    if (!now().isBefore(session.accessExpiresAt)) {
-      throw const RejectedFailure(code: deviceClockCode);
+    return _adopt(data);
+  }
+
+  /// After paying: asks the server whether the purchase this phone started was paid.
+  /// For a new student (no password yet) the server signs this phone in at once, as the
+  /// website does, so they can see what they bought. An account that already has a
+  /// password is not signed in by a payment; they log in with it.
+  Future<PurchaseClaim> claimPurchase({
+    required String phoneNumber,
+    required String claimSecret,
+  }) async {
+    final data = await api.post(
+      'v1/payments/claim',
+      auth: false,
+      body: {
+        'phone_number': phoneNumber,
+        'claimSecret': claimSecret,
+        'device': _deviceBody(await store.installationId()),
+      },
+    );
+    if (data['paid'] != true) return const PurchaseClaim(paid: false);
+    if (data['signedIn'] != true) {
+      return PurchaseClaim(paid: true, reason: data.optional<String>('reason'));
     }
-    final language = data.require<Json>('user').optional<String>('language');
-    await store.write(session);
-    return (
-      session: Session(
-        userId: session.userId,
-        expiresAt: session.refreshExpiresAt,
-      ),
-      accountLanguage: language,
+    final adopted = await _adopt(data);
+    return PurchaseClaim(
+      paid: true,
+      session: adopted.session,
+      accountLanguage: adopted.accountLanguage,
     );
   }
 
@@ -199,4 +254,3 @@ final authRepositoryProvider = Provider<AuthRepository>(
     device: ref.watch(deviceDescriptionProvider),
   ),
 );
-

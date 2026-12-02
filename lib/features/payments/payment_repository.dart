@@ -84,23 +84,6 @@ class PaymentRepository {
     );
   }
 
-  /// Has the payment for this purchase arrived? It never signs anyone in.
-  Future<bool> isPaid({
-    required String phoneNumber,
-    required String claimSecret,
-  }) async {
-    final data = await _api.post(
-      'payments/claim',
-      auth: false,
-      body: {
-        'phone_number': phoneNumber,
-        'claimSecret': claimSecret,
-        'signIn': false,
-      },
-    );
-    return data['paid'] == true;
-  }
-
   /// Read fresh from the server each time.
   Future<Entitlement> entitlement(String userId) async {
     final (profile, plan) = await _students.access(userId);

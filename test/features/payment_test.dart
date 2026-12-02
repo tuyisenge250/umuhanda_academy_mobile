@@ -101,7 +101,9 @@ void main() {
     });
   });
 
-  testWidgets('a visitor buys a plan, then chooses a password with the SMS code', (tester) async {
+  testWidgets('a visitor buys a plan, then chooses a password with the SMS code', (
+    tester,
+  ) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -121,7 +123,9 @@ void main() {
     final app = await pumpApp(tester, purchases: true, saved: _english);
 
     await _visitorBuysFirstPlan(tester);
-    expect(find.textContaining('not in the app yet'), findsOneWidget);
+    // Exams and lessons are in the app now: no "not in the app yet" warning.
+    expect(find.textContaining('not in the app yet'), findsNothing);
+    expect(find.textContaining('umuhandawacu.com'), findsNothing);
     await _fillDetails(tester);
 
     final created = app.backend.requestsTo('payments/checkout').single;
@@ -145,26 +149,82 @@ void main() {
     await _tapText(tester, 'I have paid');
     expect(find.textContaining('No payment received yet'), findsOneWidget);
     expect(find.text('Payment received'), findsNothing);
-    final asked = app.backend.requestsTo('payments/claim').single;
-    expect(asked.data, {
-      'phone_number': '0780000000',
-      'claimSecret': 'claim-secret-0123456789abcdef0123456789abcdef',
-      'signIn': false,
-    });
+    expect(app.tokens.session, isNull);
+    final asked = app.backend.requestsTo('v1/payments/claim').single;
+    final body = asked.data as Map;
+    expect(body['phone_number'], '0780000000');
+    expect(
+      body['claimSecret'],
+      'claim-secret-0123456789abcdef0123456789abcdef',
+    );
+    expect((body['device'] as Map)['installationId'], app.tokens.install);
+    expect(body.containsKey('password'), isFalse);
     expect(asked.headers.containsKey('authorization'), isFalse);
 
-    // The forwarded SMS arrives and the server confirms this very purchase.
+    // The forwarded SMS arrives and the server confirms this very purchase. As on
+    // the website, paying signs the new student in, and they see what they bought.
     app.backend.checkoutPaid = true;
     await _tapText(tester, 'I have paid');
     expect(find.text('Payment received'), findsOneWidget);
+    expect(find.text('Exam attempts left: 42'), findsOneWidget);
+    expect(app.tokens.session, isNotNull);
+    expect(app.tokens.session!.refreshToken, 'refresh-1');
+    // They are told how to choose a password for next time.
     expect(find.textContaining('We sent a code to 0780000000'), findsOneWidget);
-    // Nobody was signed in by paying.
-    expect(app.tokens.session, isNull);
 
-    await _tapText(tester, 'Choose my password');
-    expect(find.text('Reset your password'), findsOneWidget);
-    expect(find.text('0780000000'), findsOneWidget);
+    await _tapText(tester, 'Go to home');
+    expect(find.textContaining('TEST STUDENT'), findsOneWidget);
     _expectOnlySafeRequests(app.backend);
+  });
+
+  testWidgets('a number that already has a password is told to log in', (
+    tester,
+  ) async {
+    final backend = FakeBackend()
+      ..checkoutPaid = true
+      ..claimHasPassword = true;
+    final app = await pumpApp(
+      tester,
+      purchases: true,
+      saved: _english,
+      backend: backend,
+    );
+    await _visitorBuysFirstPlan(tester);
+    await _fillDetails(tester);
+
+    await _tapText(tester, 'I have paid');
+
+    expect(find.text('Payment received'), findsOneWidget);
+    expect(
+      find.text('Log in with your password to see your access.'),
+      findsOneWidget,
+    );
+    expect(
+      app.tokens.session,
+      isNull,
+      reason: 'paying does not sign in an existing account',
+    );
+    await _tapText(tester, 'Log in');
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('0780000000'), findsOneWidget);
+  });
+
+  testWidgets('if the check fails the code stays on screen to try again', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    backend.overrides['v1/payments/claim'] = () => failure(500);
+    await pumpApp(tester, purchases: true, saved: _english, backend: backend);
+    await _visitorBuysFirstPlan(tester);
+    await _fillDetails(tester);
+
+    await _tapText(tester, 'I have paid');
+
+    expect(
+      find.text('The server had a problem. Try again later.'),
+      findsOneWidget,
+    );
+    expect(find.text(_code), findsOneWidget);
   });
 
   testWidgets('a number that cannot use MoMo is refused', (tester) async {
@@ -193,6 +253,27 @@ void main() {
     expect(find.text(_code), findsNothing);
   });
 
+  testWidgets('a server without the payment route says so plainly', (
+    tester,
+  ) async {
+    // A plain 404 with no code: the route itself is missing (an older server).
+    final backend = FakeBackend();
+    backend.overrides['payments/checkout'] = () => failure(404);
+    await pumpApp(tester, purchases: true, saved: _english, backend: backend);
+    await _visitorBuysFirstPlan(tester);
+
+    await _fillDetails(tester);
+
+    expect(
+      find.text(
+        'This is not available on the server yet. Please try again later.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Something went wrong. Please try again.'), findsNothing);
+    expect(find.text(_code), findsNothing);
+  });
+
   testWidgets('back returns to the details first', (tester) async {
     await pumpApp(tester, purchases: true, saved: _english);
     await _visitorBuysFirstPlan(tester);
@@ -207,7 +288,12 @@ void main() {
   testWidgets('success is shown only when the server reports new access', (
     tester,
   ) async {
-    final app = await pumpApp(tester, purchases: true, saved: _english, token: fakeToken());
+    final app = await pumpApp(
+      tester,
+      purchases: true,
+      saved: _english,
+      token: fakeToken(),
+    );
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
 
@@ -239,7 +325,12 @@ void main() {
   });
 
   testWidgets('a failed check does not claim anything', (tester) async {
-    final app = await pumpApp(tester, purchases: true, saved: _english, token: fakeToken());
+    final app = await pumpApp(
+      tester,
+      purchases: true,
+      saved: _english,
+      token: fakeToken(),
+    );
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
     await _tapText(tester, 'Continue');
@@ -258,7 +349,8 @@ void main() {
   testWidgets('an account without an MTN number cannot pay', (tester) async {
     final backend = FakeBackend()..phone = '0730000000';
     await pumpApp(
-      tester, purchases: true,
+      tester,
+      purchases: true,
       saved: _english,
       token: fakeToken(),
       backend: backend,
@@ -298,8 +390,19 @@ void main() {
     await _tapText(tester, 'Continuer');
     await _tapText(tester, "J'ai payé");
 
+    // The page is still scrolled from the button: bring the title back into view.
+    await tester.scrollUntilVisible(
+      find.text('Paiement reçu'),
+      -300,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
     expect(find.text('Paiement reçu'), findsOneWidget);
-    expect(find.text('Choisir mon mot de passe'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('Nous avons envoyé un code'),
+      300,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+    expect(find.textContaining('Nous avons envoyé un code'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

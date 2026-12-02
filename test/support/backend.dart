@@ -68,6 +68,12 @@ class FakeBackend {
   /// Whether the server says the purchase started by `payments/checkout` was paid.
   bool checkoutPaid = false;
 
+  /// Paid, but the number already has a password, so nobody is signed in.
+  bool claimHasPassword = false;
+
+  /// The account a new student is signed in as by paying.
+  String claimUserId = 'u1';
+
   /// Set to a code to make the next offline sync refuse every operation.
   String? syncRefusal;
 
@@ -203,10 +209,12 @@ class FakeBackend {
           'claimSecret': 'claim-secret-0123456789abcdef0123456789abcdef',
         },
       }, 201),
-      'payments/claim' => success(
-        checkoutPaid
-            ? {'paid': true, 'signedIn': false, 'reason': 'STATUS_ONLY'}
-            : {'paid': false},
+      'v1/payments/claim' => success(
+        !checkoutPaid
+            ? {'paid': false}
+            : claimHasPassword
+            ? {'paid': true, 'signedIn': false, 'reason': 'HAS_PASSWORD'}
+            : {'paid': true, 'signedIn': true, ...tokenPair(userId: claimUserId)},
       ),
       'users/create_with_phone' => jsonResponse({
         'success': true,

@@ -95,7 +95,6 @@
   "stageDetails": "Amakuru",
   "stagePay": "Kwishyura",
   "stageConfirm": "Kwemeza",
-  "inAppNotice": "Gukora ibizamini no kureba amasomo ntibiraboneka muri porogaramu. Nyuma yo kwishyura, bikoreshe kuri umuhandawacu.com.",
   "payPhoneLabel": "Nimero ya MTN uzishyuriraho",
   "payPhoneInvalid": "Andika nimero ya MTN: imibare 10 itangira na 078 cyangwa 079.",
   "momoNameLabel": "Amazina ari kuri konti yawe ya MoMo",
@@ -114,10 +113,9 @@
   "changeDetails": "Subira ku makuru",
   "notReceived": "Nta bwishyu turabona. Tegereza amasegonda 30 wongere urebe. Niba amafaranga yavuyeho, hamagara {phone}.",
   "confirmedTitle": "Ubwishyu bwakiriwe",
-  "confirmedMessage": "Uburenganzira bwawe bushya burakora. Ushobora kohererezwa ijambo ry'ibanga rishya kuri SMS.",
+  "confirmedMessage": "Uburenganzira bwawe bushya burakora.",
   "goHome": "Jya ahabanza",
   "smsTitle": "Twakiriye ubwishyu",
-  "smsMessage": "Twohereje kode kuri {phone}. Ikoreshe uhitamo ijambo ry'ibanga, hanyuma winjire.",
   "smsHelp": "Nta SMS nyuma y'iminota mike? Hamagara {phone}",
   "showCodeAgain": "Ongera werekane kode",
   "examReady": "Witeguye ikizamini?",
@@ -268,6 +266,7 @@
   "fileSizeKb": "{kb} KB",
   "errorFileOpen": "Nta porogaramu kuri iyi telefone ishobora gufungura iyi dosiye.",
   "lessonOpen": "Fungura isomo",
-  "choosePassword": "Hitamo ijambo ry'ibanga",
-  "haveAPasswordLogIn": "Mfite ijambo ry'ibanga"
+  "paidHasPassword": "Injira ukoresheje ijambo ry'ibanga ryawe urebe uburenganzira bwawe.",
+  "paidChooseLater": "Twohereje kode kuri {phone}. Kugira ngo uzongere kwinjira, koresha \"Wibagiwe ijambo ry'ibanga, cyangwa ni ubwa mbere?\" uhitamo ijambo ry'ibanga ukoresheje iyo kode.",
+  "errorNotAvailableYet": "Iyi serivisi ntirashyirwa kuri seriveri. Ongera ugerageze nyuma."
 }

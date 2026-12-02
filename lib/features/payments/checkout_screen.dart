@@ -23,16 +23,28 @@ import '../plans/plans_repository.dart';
 import 'payment_repository.dart';
 
 /// Buying one plan with MTN MoMo.
-class CheckoutScreen extends ConsumerWidget {
+class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({required this.planId, super.key});
 
   final String planId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CheckoutScreen> createState() => _CheckoutScreenState();
+}
+
+class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
+  /// Who was signed in when checkout opened. Paying can sign a visitor in part
+  /// way through, which must not send them back to the start.
+  late final String? _startedAs = ref.read(currentUserIdProvider);
+
+  @override
+  Widget build(BuildContext context) {
+    final planId = widget.planId;
     final l10n = AppLocalizations.of(context);
     final language = ref.watch(localeControllerProvider).languageCode;
-    final userId = ref.watch(currentUserIdProvider);
+    // Follows a sign-out or an ended session, but not the sign-in paying causes.
+    final current = ref.watch(currentUserIdProvider);
+    final userId = _startedAs == null ? (current ?? _startedAs) : current;
 
     return AsyncContent<List<Plan>>(
       value: ref.watch(plansProvider(language)),
@@ -47,9 +59,9 @@ class CheckoutScreen extends ConsumerWidget {
             onAction: () => context.go(AppRoutes.plans),
           );
         }
-        // A new key starts over if the student signs in or out.
+        // A new key starts over if a signed-in student signs out.
         return _Checkout(
-          key: ValueKey('${plan.id}/$userId'),
+          key: ValueKey('${plan.id}/$_startedAs'),
           plan: plan,
           userId: userId,
         );
@@ -93,6 +105,9 @@ class _CheckoutState extends ConsumerState<_Checkout> {
 
   /// Proves to the server that this phone started this purchase.
   String? _claimSecret;
+
+  /// True when paying signed a new student in: they are told how to choose a password.
+  bool _signedInByPayment = false;
 
   /// Access before paying, and after the payment is seen.
   Entitlement? _before;
@@ -168,20 +183,46 @@ class _CheckoutState extends ConsumerState<_Checkout> {
   Future<void> _checkPayment() async {
     final userId = widget.userId;
     final l10n = AppLocalizations.of(context);
-    // A visitor has no session, so the server cannot show their account. It
-    // answers the one question that matters: was THIS purchase paid? If so, an
-    // SMS code is on its way and they choose their password with it.
+    // A visitor has no session yet. The server answers one question: was THIS purchase
+    // paid? If so, and the account is new, it signs this phone in, as on the website,
+    // so they see what they bought straight away.
     if (userId == null) {
       await _run(() async {
-        final paid = await ref
-            .read(paymentRepositoryProvider)
-            .isPaid(phoneNumber: _payingNumber, claimSecret: _claimSecret ?? '');
+        final claim = await ref
+            .read(authControllerProvider.notifier)
+            .claimPurchase(
+              phoneNumber: _payingNumber,
+              claimSecret: _claimSecret ?? '',
+            );
         if (!mounted) return;
-        if (paid) {
-          setState(() => _step = _Step.checkSms);
-        } else {
+        if (!claim.paid) {
           setState(() => _notice = l10n.notReceived(supportPhoneNumber));
+          return;
         }
+        final session = claim.session;
+        if (session == null) {
+          // Paid, but this number already has a password: they log in with it.
+          ScaffoldMessenger.of(context).clearSnackBars();
+          setState(() => _step = _Step.checkSms);
+          return;
+        }
+        Entitlement? access;
+        try {
+          access = await ref
+              .read(paymentRepositoryProvider)
+              .entitlement(session.userId);
+        } catch (_) {
+          // Signed in and paid; the figures can be read from the home page.
+        }
+        ref.invalidate(lessonsProvider);
+        if (!mounted) return;
+        // A "code copied" message from the step before must not cover the buttons.
+        ScaffoldMessenger.of(context).clearSnackBars();
+        setState(() {
+          _after = access;
+          _signedInByPayment = true;
+          _step = _Step.confirmed;
+        });
       });
       return;
     }
@@ -191,6 +232,7 @@ class _CheckoutState extends ConsumerState<_Checkout> {
       if (_before!.isIncreasedBy(now)) {
         ref.invalidate(dashboardProvider(userId));
         ref.invalidate(lessonsProvider);
+        ScaffoldMessenger.of(context).clearSnackBars();
         setState(() {
           _after = now;
           _step = _Step.confirmed;
@@ -272,10 +314,6 @@ class _CheckoutState extends ConsumerState<_Checkout> {
         const _Progress(current: 0),
         const SizedBox(height: AppSpacing.lg),
         _summary(context),
-        const SizedBox(height: AppSpacing.xl),
-        // Exams and the lesson player are not built yet: say so before money
-        // changes hands.
-        NoticeBox(l10n.inAppNotice),
         const SizedBox(height: AppSpacing.xl),
         if (userId == null) ...[
           Form(
@@ -433,10 +471,10 @@ class _CheckoutState extends ConsumerState<_Checkout> {
 
   Widget _confirmed(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final access = _after!;
-    final examEnd = access.examExpiresAt;
-    final planName = access.planName;
-    final planEnd = access.planExpiresAt;
+    final access = _after;
+    final examEnd = access?.examExpiresAt;
+    final planName = access?.planName;
+    final planEnd = access?.planExpiresAt;
 
     return PageBody(
       children: [
@@ -446,23 +484,31 @@ class _CheckoutState extends ConsumerState<_Checkout> {
           message: l10n.confirmedMessage,
         ),
         const SizedBox(height: AppSpacing.xl),
-        SurfaceBox(
-          filled: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('${l10n.attemptsLeft}: ${access.examAttempts}'),
-              if (examEnd != null && access.examAttempts > 0)
-                Text(l10n.accessEnds(formatDateTime(examEnd))),
-              if (planName != null)
-                Text(
-                  planEnd == null
-                      ? planName
-                      : l10n.planUntil(planName, formatDateTime(planEnd)),
-                ),
-            ],
+        if (access != null)
+          SurfaceBox(
+            filled: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('${l10n.attemptsLeft}: ${access.examAttempts}'),
+                if (examEnd != null && access.examAttempts > 0)
+                  Text(l10n.accessEnds(formatDateTime(examEnd))),
+                if (planName != null)
+                  Text(
+                    planEnd == null
+                        ? planName
+                        : l10n.planUntil(planName, formatDateTime(planEnd)),
+                  ),
+              ],
+            ),
           ),
-        ),
+        if (_signedInByPayment) ...[
+          const SizedBox(height: AppSpacing.lg),
+          NoticeBox(
+            l10n.paidChooseLater(_payingNumber),
+            icon: Icons.sms_outlined,
+          ),
+        ],
         const SizedBox(height: AppSpacing.xxl),
         FilledButton(
           onPressed: () => context.go(AppRoutes.home),
@@ -472,29 +518,27 @@ class _CheckoutState extends ConsumerState<_Checkout> {
     );
   }
 
+  /// Paid, but this number already has a password, so paying does not sign anyone in.
   Widget _checkSms(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PageBody(
       children: [
         _Outcome(
-          icon: Icons.sms_outlined,
+          icon: Icons.check,
           title: l10n.smsTitle,
-          message: l10n.smsMessage(_payingNumber),
-          pending: true,
+          message: l10n.paidHasPassword,
         ),
-        const SizedBox(height: AppSpacing.lg),
-        Text(l10n.smsHelp(supportPhoneNumber), textAlign: TextAlign.center),
         const SizedBox(height: AppSpacing.xxl),
         FilledButton(
-          key: const Key('choosePassword'),
-          onPressed: () =>
-              context.go(AppRoutes.forgotPassword, extra: _payingNumber),
-          child: Text(l10n.choosePassword),
+          key: const Key('logInAfterPaying'),
+          onPressed: () => context.go(AppRoutes.signIn, extra: _payingNumber),
+          child: Text(l10n.logIn),
         ),
         const SizedBox(height: AppSpacing.sm),
         TextButton(
-          onPressed: () => context.go(AppRoutes.signIn, extra: _payingNumber),
-          child: Text(l10n.haveAPasswordLogIn),
+          onPressed: () =>
+              context.go(AppRoutes.forgotPassword, extra: _payingNumber),
+          child: Text(l10n.forgotPasswordLink),
         ),
       ],
     );
@@ -556,13 +600,11 @@ class _Outcome extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
-    this.pending = false,
   });
 
   final IconData icon;
   final String title;
   final String message;
-  final bool pending;
 
   @override
   Widget build(BuildContext context) {
@@ -574,12 +616,8 @@ class _Outcome extends StatelessWidget {
           const SizedBox(height: AppSpacing.xxl),
           CircleAvatar(
             radius: 44,
-            backgroundColor: pending ? AppColors.orangeFill : AppColors.blue,
-            child: Icon(
-              icon,
-              size: 44,
-              color: pending ? AppColors.orange : AppColors.white,
-            ),
+            backgroundColor: AppColors.blue,
+            child: Icon(icon, size: 44, color: AppColors.white),
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(title, style: text.headlineMedium, textAlign: TextAlign.center),

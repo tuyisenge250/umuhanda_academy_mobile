@@ -670,12 +670,6 @@ abstract class AppLocalizations {
   /// **'Confirm'**
   String get stageConfirm;
 
-  /// No description provided for @inAppNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Taking exams and watching lessons is not in the app yet. After paying, use them at umuhandawacu.com.'**
-  String get inAppNotice;
-
   /// No description provided for @payPhoneLabel.
   ///
   /// In en, this message translates to:
@@ -787,7 +781,7 @@ abstract class AppLocalizations {
   /// No description provided for @confirmedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your new access is active. A new password may arrive by SMS.'**
+  /// **'Your new access is active.'**
   String get confirmedMessage;
 
   /// No description provided for @goHome.
@@ -801,12 +795,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment received'**
   String get smsTitle;
-
-  /// No description provided for @smsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'We sent a code to {phone}. Use it to choose your password, then log in.'**
-  String smsMessage(String phone);
 
   /// No description provided for @smsHelp.
   ///
@@ -1708,17 +1696,23 @@ abstract class AppLocalizations {
   /// **'Open lesson'**
   String get lessonOpen;
 
-  /// No description provided for @choosePassword.
+  /// No description provided for @paidHasPassword.
   ///
   /// In en, this message translates to:
-  /// **'Choose my password'**
-  String get choosePassword;
+  /// **'Log in with your password to see your access.'**
+  String get paidHasPassword;
 
-  /// No description provided for @haveAPasswordLogIn.
+  /// No description provided for @paidChooseLater.
   ///
   /// In en, this message translates to:
-  /// **'I already have a password'**
-  String get haveAPasswordLogIn;
+  /// **'We sent a code to {phone}. To log in another time, use \"Forgot your password, or first time?\" and choose your password with that code.'**
+  String paidChooseLater(String phone);
+
+  /// No description provided for @errorNotAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not available on the server yet. Please try again later.'**
+  String get errorNotAvailableYet;
 }
 
 class _AppLocalizationsDelegate

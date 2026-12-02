@@ -95,7 +95,6 @@
   "stageDetails": "Infos",
   "stagePay": "Payer",
   "stageConfirm": "Confirmer",
-  "inAppNotice": "Les examens et les cours ne sont pas encore dans l'application. Après le paiement, utilisez-les sur umuhandawacu.com.",
   "payPhoneLabel": "Numéro MTN utilisé pour payer",
   "payPhoneInvalid": "Entrez un numéro MTN : 10 chiffres commençant par 078 ou 079.",
   "momoNameLabel": "Nom sur votre compte MoMo",
@@ -114,10 +113,9 @@
   "changeDetails": "Retour aux informations",
   "notReceived": "Aucun paiement reçu pour le moment. Attendez environ 30 secondes et réessayez. Si vous avez été débité, appelez le {phone}.",
   "confirmedTitle": "Paiement reçu",
-  "confirmedMessage": "Votre nouvel accès est actif. Un nouveau mot de passe peut arriver par SMS.",
+  "confirmedMessage": "Votre nouvel accès est actif.",
   "goHome": "Aller à l'accueil",
   "smsTitle": "Paiement reçu",
-  "smsMessage": "Nous avons envoyé un code au {phone}. Utilisez-le pour choisir votre mot de passe, puis connectez-vous.",
   "smsHelp": "Rien après quelques minutes ? Appelez le {phone}",
   "showCodeAgain": "Afficher à nouveau le code",
   "examReady": "Prêt pour l'examen ?",
@@ -268,6 +266,7 @@
   "fileSizeKb": "{kb} Ko",
   "errorFileOpen": "Aucune application ne peut ouvrir ce fichier.",
   "lessonOpen": "Ouvrir le cours",
-  "choosePassword": "Choisir mon mot de passe",
-  "haveAPasswordLogIn": "J'ai déjà un mot de passe"
+  "paidHasPassword": "Connectez-vous avec votre mot de passe pour voir votre accès.",
+  "paidChooseLater": "Nous avons envoyé un code au {phone}. Pour vous reconnecter une autre fois, utilisez « Mot de passe oublié, ou première fois ? » et choisissez votre mot de passe avec ce code.",
+  "errorNotAvailableYet": "Ce service n'est pas encore disponible sur le serveur. Réessayez plus tard."
 }
