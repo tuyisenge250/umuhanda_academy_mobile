@@ -15,6 +15,7 @@ import '../../core/widgets/boxes.dart';
 import '../../core/widgets/failure_text.dart';
 import '../../core/widgets/state_view.dart';
 import '../../l10n/app_localizations.dart';
+import '../account/account_repository.dart';
 import '../authentication/auth_controller.dart';
 import '../authentication/phone_number.dart';
 import '../dashboard/student_repository.dart';
@@ -105,9 +106,6 @@ class _CheckoutState extends ConsumerState<_Checkout> {
 
   /// Proves to the server that this phone started this purchase.
   String? _claimSecret;
-
-  /// True when paying signed a new student in: they are told how to choose a password.
-  bool _signedInByPayment = false;
 
   /// Access before paying, and after the payment is seen.
   Entitlement? _before;
@@ -201,7 +199,7 @@ class _CheckoutState extends ConsumerState<_Checkout> {
         }
         final session = claim.session;
         if (session == null) {
-          // Paid, but this number already has a password: they log in with it.
+          // Paid, but not a new account: they log in with the password from the SMS.
           ScaffoldMessenger.of(context).clearSnackBars();
           setState(() => _step = _Step.checkSms);
           return;
@@ -220,7 +218,6 @@ class _CheckoutState extends ConsumerState<_Checkout> {
         ScaffoldMessenger.of(context).clearSnackBars();
         setState(() {
           _after = access;
-          _signedInByPayment = true;
           _step = _Step.confirmed;
         });
       });
@@ -231,6 +228,7 @@ class _CheckoutState extends ConsumerState<_Checkout> {
       if (!mounted) return;
       if (_before!.isIncreasedBy(now)) {
         ref.invalidate(dashboardProvider(userId));
+        ref.invalidate(balancesProvider(userId));
         ref.invalidate(lessonsProvider);
         ScaffoldMessenger.of(context).clearSnackBars();
         setState(() {
@@ -502,23 +500,22 @@ class _CheckoutState extends ConsumerState<_Checkout> {
               ],
             ),
           ),
-        if (_signedInByPayment) ...[
-          const SizedBox(height: AppSpacing.lg),
-          NoticeBox(
-            l10n.paidChooseLater(_payingNumber),
-            icon: Icons.sms_outlined,
-          ),
-        ],
+        const SizedBox(height: AppSpacing.lg),
+        // Every payment makes a new password, also for a student already signed in.
+        NoticeBox(
+          l10n.paidPasswordSent(_payingNumber),
+          icon: Icons.sms_outlined,
+        ),
         const SizedBox(height: AppSpacing.xxl),
         FilledButton(
-          onPressed: () => context.go(AppRoutes.home),
-          child: Text(l10n.goHome),
+          onPressed: () => context.go(AppRoutes.signedInStart),
+          child: Text(l10n.goToExams),
         ),
       ],
     );
   }
 
-  /// Paid, but this number already has a password, so paying does not sign anyone in.
+  /// Paid, but not a new account, so paying does not sign anyone in.
   Widget _checkSms(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PageBody(

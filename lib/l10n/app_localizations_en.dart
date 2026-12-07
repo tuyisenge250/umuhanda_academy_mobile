@@ -58,7 +58,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordLabel => 'Password';
 
   @override
-  String get passwordHint => 'The password you chose';
+  String get passwordHint => 'From our SMS, or the one you chose';
 
   @override
   String get passwordRequired => 'Enter your password.';
@@ -70,8 +70,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hidePassword => 'Hide password';
 
   @override
-  String get passwordBySms =>
-      'After your first payment we send a code by SMS. Use it to choose your password.';
+  String get passwordBySms => 'After you pay, we send your password by SMS.';
 
   @override
   String forgotPassword(String phone) {
@@ -387,7 +386,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmedMessage => 'Your new access is active.';
 
   @override
-  String get goHome => 'Go to home';
+  String get goToExams => 'Go to exams';
 
   @override
   String get smsTitle => 'Payment received';
@@ -439,7 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showLess => 'Show less';
 
   @override
-  String get forgotPasswordLink => 'Forgot your password, or first time?';
+  String get forgotPasswordLink => 'Forgot your password?';
 
   @override
   String get errorInvalidCredentials => 'Wrong phone number or password.';
@@ -775,6 +774,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resultWrong => 'Wrong';
 
   @override
+  String get explanationTitle => 'Explanation';
+
+  @override
+  String get explanationWarning =>
+      'Choosing an answer shows the explanation. You cannot change it after.';
+
+  @override
+  String get explanationFinal => 'Your answer is now final.';
+
+  @override
+  String get explanationShow => 'Show explanation';
+
+  @override
+  String get explanationLoading => 'Getting the explanation';
+
+  @override
   String get offlineBanner =>
       'You are offline. Saved lessons and offline exams still work.';
 
@@ -907,11 +922,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonOpen => 'Open lesson';
 
   @override
-  String get paidHasPassword => 'Log in with your password to see your access.';
+  String get paidHasPassword =>
+      'We sent a new password to your phone by SMS. Log in with it to see your access.';
 
   @override
-  String paidChooseLater(String phone) {
-    return 'We sent a code to $phone. To log in another time, use \"Forgot your password, or first time?\" and choose your password with that code.';
+  String paidPasswordSent(String phone) {
+    return 'We sent your password to $phone by SMS. Use it to log in another time.';
   }
 
   @override

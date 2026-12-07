@@ -59,7 +59,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get passwordLabel => 'Mot de passe';
 
   @override
-  String get passwordHint => 'Le mot de passe que vous avez choisi';
+  String get passwordHint =>
+      'Celui reçu par SMS, ou celui que vous avez choisi';
 
   @override
   String get passwordRequired => 'Entrez votre mot de passe.';
@@ -72,7 +73,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get passwordBySms =>
-      'Après votre premier paiement, nous envoyons un code par SMS. Utilisez-le pour choisir votre mot de passe.';
+      'Après votre paiement, nous envoyons votre mot de passe par SMS.';
 
   @override
   String forgotPassword(String phone) {
@@ -390,7 +391,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get confirmedMessage => 'Votre nouvel accès est actif.';
 
   @override
-  String get goHome => 'Aller à l\'accueil';
+  String get goToExams => 'Aller aux examens';
 
   @override
   String get smsTitle => 'Paiement reçu';
@@ -442,7 +443,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get showLess => 'Réduire';
 
   @override
-  String get forgotPasswordLink => 'Mot de passe oublié, ou première fois ?';
+  String get forgotPasswordLink => 'Mot de passe oublié ?';
 
   @override
   String get errorInvalidCredentials => 'Numéro ou mot de passe incorrect.';
@@ -781,6 +782,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get resultWrong => 'Incorrect';
 
   @override
+  String get explanationTitle => 'Explication';
+
+  @override
+  String get explanationWarning =>
+      'Choisir une réponse affiche l\'explication. Vous ne pourrez plus la changer.';
+
+  @override
+  String get explanationFinal => 'Votre réponse est maintenant définitive.';
+
+  @override
+  String get explanationShow => 'Voir l\'explication';
+
+  @override
+  String get explanationLoading => 'Chargement de l\'explication';
+
+  @override
   String get offlineBanner =>
       'Vous êtes hors ligne. Les cours enregistrés et les examens hors ligne fonctionnent.';
 
@@ -915,11 +932,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get paidHasPassword =>
-      'Connectez-vous avec votre mot de passe pour voir votre accès.';
+      'Nous avons envoyé un nouveau mot de passe sur votre téléphone par SMS. Connectez-vous avec pour voir votre accès.';
 
   @override
-  String paidChooseLater(String phone) {
-    return 'Nous avons envoyé un code au $phone. Pour vous reconnecter une autre fois, utilisez « Mot de passe oublié, ou première fois ? » et choisissez votre mot de passe avec ce code.';
+  String paidPasswordSent(String phone) {
+    return 'Nous avons envoyé votre mot de passe au $phone par SMS. Utilisez-le pour vous reconnecter.';
   }
 
   @override

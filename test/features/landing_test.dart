@@ -187,6 +187,7 @@ void main() {
       token: fakeToken(),
       purchases: true,
     );
+    await openTab(tester, 'Home');
     await scrollAndTap(tester, find.text('Buy or renew a plan'));
     await _reveal(tester, find.text('TEST DAY feature 5'));
 

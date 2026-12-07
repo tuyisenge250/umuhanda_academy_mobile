@@ -16,11 +16,11 @@
   "phoneRequired": "Enter your phone number.",
   "phoneInvalid": "Enter a 10-digit number starting with 073, 078 or 079.",
   "passwordLabel": "Password",
-  "passwordHint": "The password you chose",
+  "passwordHint": "From our SMS, or the one you chose",
   "passwordRequired": "Enter your password.",
   "showPassword": "Show password",
   "hidePassword": "Hide password",
-  "passwordBySms": "After your first payment we send a code by SMS. Use it to choose your password.",
+  "passwordBySms": "After you pay, we send your password by SMS.",
   "forgotPassword": "Forgot your password? Call {phone}",
   "@forgotPassword": {
     "placeholders": {
@@ -197,7 +197,7 @@
   },
   "confirmedTitle": "Payment received",
   "confirmedMessage": "Your new access is active.",
-  "goHome": "Go to home",
+  "goToExams": "Go to exams",
   "smsTitle": "Payment received",
   "smsHelp": "Nothing after a few minutes? Call {phone}",
   "@smsHelp": {
@@ -226,7 +226,7 @@
       }
     }
   },
-  "forgotPasswordLink": "Forgot your password, or first time?",
+  "forgotPasswordLink": "Forgot your password?",
   "errorInvalidCredentials": "Wrong phone number or password.",
   "errorAccountDisabled": "This account is not active. Please contact support.",
   "errorDeviceBlocked": "This phone is blocked. Please contact support.",
@@ -431,6 +431,11 @@
   "resultNoAnswer": "No answer",
   "resultCorrect": "Correct",
   "resultWrong": "Wrong",
+  "explanationTitle": "Explanation",
+  "explanationWarning": "Choosing an answer shows the explanation. You cannot change it after.",
+  "explanationFinal": "Your answer is now final.",
+  "explanationShow": "Show explanation",
+  "explanationLoading": "Getting the explanation",
   "offlineBanner": "You are offline. Saved lessons and offline exams still work.",
   "offlineSectionTitle": "Exams without internet",
   "offlineSectionIntro": "Get exams ready now, take them later without internet. They use your attempts straight away.",
@@ -511,9 +516,9 @@
   },
   "errorFileOpen": "No app on this phone can open this file.",
   "lessonOpen": "Open lesson",
-  "paidHasPassword": "Log in with your password to see your access.",
-  "paidChooseLater": "We sent a code to {phone}. To log in another time, use \"Forgot your password, or first time?\" and choose your password with that code.",
-  "@paidChooseLater": {
+  "paidHasPassword": "We sent a new password to your phone by SMS. Log in with it to see your access.",
+  "paidPasswordSent": "We sent your password to {phone} by SMS. Use it to log in another time.",
+  "@paidPasswordSent": {
     "placeholders": {
       "phone": {
         "type": "String"

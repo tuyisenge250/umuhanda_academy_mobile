@@ -8,6 +8,7 @@ import '../../app/theme/app_spacing.dart';
 import '../../core/widgets/async_content.dart';
 import '../../core/widgets/boxes.dart';
 import '../../l10n/app_localizations.dart';
+import 'answer_widgets.dart';
 import 'exam_image.dart';
 import 'exam_models.dart';
 import 'exam_repository.dart';
@@ -127,12 +128,23 @@ class _ReviewTile extends StatelessWidget {
             SizedBox(height: 140, child: ExamImage(item.imagePath!)),
           ],
           const SizedBox(height: AppSpacing.md),
-          Text('${l10n.resultYourAnswer}: ${chosen ?? l10n.resultNoAnswer}'),
-          if (!item.isCorrect && item.textOf(item.correctOptionId) != null)
-            Text(
-              '${l10n.resultCorrectAnswer}: ${item.textOf(item.correctOptionId)}',
-              style: const TextStyle(fontWeight: FontWeight.w700),
+          // Every option, in the order the exam showed them, with the right one and the
+          // student's own pick marked. Each mark is an icon, a tint AND words.
+          for (final option in item.options)
+            AnswerOptionRow(
+              text: option.text,
+              isCorrect: option.id == item.correctOptionId,
+              isChosen: chosen != null && option.id == item.selectedOptionId,
             ),
+          if (chosen == null)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpacing.xs),
+              child: Text(l10n.resultNoAnswer, style: text.bodyMedium),
+            ),
+          if (item.description case final description?) ...[
+            const SizedBox(height: AppSpacing.md),
+            ExplanationBox(description),
+          ],
         ],
       ),
     );

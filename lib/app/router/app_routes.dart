@@ -3,6 +3,9 @@ abstract final class AppRoutes {
   static const lessons = '/lessons';
   static const exams = '/exams';
   static const account = '/account';
+
+  /// Where a signed-in student starts: after logging in, and when the app opens.
+  static const signedInStart = exams;
   static const signIn = '/sign-in';
   static const plans = '/plans';
   static const forgotPassword = '/forgot-password';

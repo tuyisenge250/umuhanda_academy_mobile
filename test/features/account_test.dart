@@ -62,6 +62,8 @@ void main() {
       expect(logins, hasLength(2));
       expect((logins.last.data as Map)['revokeDeviceId'], 'd8');
       expect((logins.first.data as Map).containsKey('revokeDeviceId'), isFalse);
+      expect(selectedTab(tester), examsTab);
+      await openTab(tester, 'Home');
       expect(find.text('TEST STUDENT'), findsOneWidget);
       expect(app.tokens.session, isNotNull);
     });

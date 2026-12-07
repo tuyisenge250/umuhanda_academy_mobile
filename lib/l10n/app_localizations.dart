@@ -199,7 +199,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordHint.
   ///
   /// In en, this message translates to:
-  /// **'The password you chose'**
+  /// **'From our SMS, or the one you chose'**
   String get passwordHint;
 
   /// No description provided for @passwordRequired.
@@ -223,7 +223,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordBySms.
   ///
   /// In en, this message translates to:
-  /// **'After your first payment we send a code by SMS. Use it to choose your password.'**
+  /// **'After you pay, we send your password by SMS.'**
   String get passwordBySms;
 
   /// No description provided for @forgotPassword.
@@ -784,11 +784,11 @@ abstract class AppLocalizations {
   /// **'Your new access is active.'**
   String get confirmedMessage;
 
-  /// No description provided for @goHome.
+  /// No description provided for @goToExams.
   ///
   /// In en, this message translates to:
-  /// **'Go to home'**
-  String get goHome;
+  /// **'Go to exams'**
+  String get goToExams;
 
   /// No description provided for @smsTitle.
   ///
@@ -877,7 +877,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgotPasswordLink.
   ///
   /// In en, this message translates to:
-  /// **'Forgot your password, or first time?'**
+  /// **'Forgot your password?'**
   String get forgotPasswordLink;
 
   /// No description provided for @errorInvalidCredentials.
@@ -1468,6 +1468,36 @@ abstract class AppLocalizations {
   /// **'Wrong'**
   String get resultWrong;
 
+  /// No description provided for @explanationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get explanationTitle;
+
+  /// No description provided for @explanationWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing an answer shows the explanation. You cannot change it after.'**
+  String get explanationWarning;
+
+  /// No description provided for @explanationFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer is now final.'**
+  String get explanationFinal;
+
+  /// No description provided for @explanationShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show explanation'**
+  String get explanationShow;
+
+  /// No description provided for @explanationLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the explanation'**
+  String get explanationLoading;
+
   /// No description provided for @offlineBanner.
   ///
   /// In en, this message translates to:
@@ -1699,14 +1729,14 @@ abstract class AppLocalizations {
   /// No description provided for @paidHasPassword.
   ///
   /// In en, this message translates to:
-  /// **'Log in with your password to see your access.'**
+  /// **'We sent a new password to your phone by SMS. Log in with it to see your access.'**
   String get paidHasPassword;
 
-  /// No description provided for @paidChooseLater.
+  /// No description provided for @paidPasswordSent.
   ///
   /// In en, this message translates to:
-  /// **'We sent a code to {phone}. To log in another time, use \"Forgot your password, or first time?\" and choose your password with that code.'**
-  String paidChooseLater(String phone);
+  /// **'We sent your password to {phone} by SMS. Use it to log in another time.'**
+  String paidPasswordSent(String phone);
 
   /// No description provided for @errorNotAvailableYet.
   ///

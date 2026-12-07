@@ -1,7 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:umuhanda_academy/core/widgets/boxes.dart';
 
 import '../support/backend.dart';
 import '../support/pump_app.dart';
@@ -88,6 +90,97 @@ Future<void> _finishAndSubmit(WidgetTester tester) async {
 }
 
 void main() {
+  group('answer explanations', () {
+    Finder radio(String id) => find.byKey(Key('option-$id'));
+
+    Future<TestApp> startWith(WidgetTester tester, Set<String> described) async {
+      final backend = FakeBackend()..described = described;
+      final app = await _signedIn(tester, backend: backend);
+      await _openExams(tester);
+      await _startExam(tester);
+      return app;
+    }
+
+    testWidgets('a plan without them: nothing about them, and the answer can change', (tester) async {
+      final app = await startWith(tester, {});
+
+      await _answer(tester, 'o1b');
+      await _answer(tester, 'o1c');
+      await settle(tester);
+
+      expect(find.textContaining('explanation'), findsNothing);
+      expect(find.text('Explanation'), findsNothing);
+      expect(radio('o1b'), findsOneWidget);
+      expect(app.backend.requestsTo('v1/examinations/attempts/a1/reveal'), isEmpty);
+    });
+
+    testWidgets('choosing shows the explanation and makes the answer final', (tester) async {
+      final app = await startWith(tester, {'q1', 'q2', 'q3'});
+      expect(find.textContaining('Choosing an answer shows the explanation'), findsOneWidget);
+      expect(find.textContaining('Why q1'), findsNothing);
+
+      await _answer(tester, 'o1b');
+      await settle(tester);
+
+      final sent = app.backend.requestsTo('v1/examinations/attempts/a1/reveal').single;
+      expect(sent.data, {'questionId': 'q1', 'optionId': 'o1b'});
+      expect(find.text('Why q1'), findsOneWidget);
+      expect(find.text('Your answer is now final.'), findsOneWidget);
+      expect(find.text('Your answer'), findsOneWidget);
+      expect(find.text('Correct answer'), findsOneWidget);
+      expect(radio('o1a'), findsNothing);
+
+      // Still final after going away and coming back.
+      await _next(tester);
+      expect(find.text('Why q1'), findsNothing);
+      await scrollAndTap(tester, find.widgetWithText(OutlinedButton, 'Previous'));
+      expect(find.text('Why q1'), findsOneWidget);
+      expect(radio('o1a'), findsNothing);
+    });
+
+    testWidgets('the final answers are the ones submitted, and the review explains them', (tester) async {
+      final app = await startWith(tester, {'q1'});
+
+      await _takeExam(tester);
+      await _finishAndSubmit(tester);
+
+      final body = app.backend.requestsTo('v1/examinations/attempts/a1/submit').single.data as Map;
+      expect(body['answers'], {'q1': 'o1a', 'q2': 'o2a', 'q3': 'o3b'});
+      await tester.scrollUntilVisible(find.text('Why q1'), 200, scrollable: find.byType(Scrollable).hitTestable().first);
+      expect(find.text('Explanation'), findsOneWidget);
+    });
+
+    testWidgets('if it cannot be fetched the answer is kept and it can be asked again', (tester) async {
+      final app = await startWith(tester, {'q1'});
+      app.backend.overrides['v1/examinations/attempts/a1/reveal'] = () => failure(500);
+
+      await _answer(tester, 'o1b');
+      await settle(tester);
+      expect(find.text('Why q1'), findsNothing);
+      expect(radio('o1b'), findsOneWidget);
+
+      app.backend.overrides.remove('v1/examinations/attempts/a1/reveal');
+      await scrollAndTap(tester, find.byKey(const Key('showExplanation')));
+
+      expect(find.text('Why q1'), findsOneWidget);
+      expect(app.backend.revealed, {'q1': 'o1b'});
+    });
+
+    testWidgets('an exam reopened keeps the answers the server holds as final', (tester) async {
+      await startWith(tester, {'q1'});
+      await _answer(tester, 'o1c');
+      await settle(tester);
+
+      await _systemBack(tester);
+      await tester.tap(find.widgetWithText(TextButton, 'Leave'));
+      await settle(tester);
+      await scrollAndTap(tester, find.byKey(const Key('examResume')));
+
+      expect(find.text('Why q1'), findsOneWidget);
+      expect(radio('o1a'), findsNothing);
+    });
+  });
+
   group('the exams page', () {
     testWidgets('a guest is asked to log in, and nothing private is requested', (tester) async {
       final app = await pumpApp(tester, saved: _english);
@@ -177,7 +270,79 @@ void main() {
       }
     });
 
-    testWidgets('the review shows the right answer where the student was wrong', (tester) async {
+    /// The card of one question in the review, found by its question text.
+    Finder reviewCard(String question) => find.ancestor(
+      of: find.textContaining(question),
+      matching: find.byType(SurfaceBox),
+    );
+
+    /// The row of one option, as a finder for the words in it.
+    Finder inRow(String option, String words) => find.descendant(
+      of: find.ancestor(of: find.text(option), matching: find.byType(Row)).first,
+      matching: find.text(words),
+    );
+
+    testWidgets('the review lists every option and marks the right one and the pick', (tester) async {
+      await _signedIn(tester);
+      await _openExams(tester);
+      await _startExam(tester);
+      await _takeExam(tester); // question 3: picks 3b, the right one is 3a
+      await _finishAndSubmit(tester);
+
+      await scrollAndTap(tester, find.textContaining('3. Question 3?'));
+      final card = reviewCard('3. Question 3?');
+      for (final option in ['Answer 3a', 'Answer 3b', 'Answer 3c']) {
+        expect(
+          find.descendant(of: card, matching: find.text(option)),
+          findsOneWidget,
+          reason: '$option is shown, not only the pick and the right one',
+        );
+      }
+      expect(inRow('Answer 3a', 'Correct answer'), findsOneWidget);
+      expect(inRow('Answer 3b', 'Your answer'), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Correct answer')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Your answer')), findsOneWidget);
+      expect(inRow('Answer 3c', 'Your answer'), findsNothing);
+    });
+
+    testWidgets('when the pick was right, one row says both', (tester) async {
+      await _signedIn(tester);
+      await _openExams(tester);
+      await _startExam(tester);
+      await _takeExam(tester); // question 1: picks 1a, which is right
+      await _finishAndSubmit(tester);
+
+      await scrollAndTap(tester, find.textContaining('1. Question 1?'));
+      expect(inRow('Answer 1a', 'Your answer · Correct answer'), findsOneWidget);
+      expect(inRow('Answer 1b', 'Your answer · Correct answer'), findsNothing);
+    });
+
+    testWidgets('a question left unanswered says so, and still shows its options', (tester) async {
+      await _signedIn(tester);
+      await _openExams(tester);
+      await _startExam(tester);
+      await _answer(tester, 'o1a');
+      await _next(tester);
+      await _next(tester); // question 2 skipped
+      await _answer(tester, 'o3a');
+      await _finishAndSubmit(tester);
+
+      await scrollAndTap(tester, find.textContaining('2. Question 2?'));
+      final card = reviewCard('2. Question 2?');
+      expect(find.descendant(of: card, matching: find.text('No answer')), findsOneWidget);
+      for (final option in ['Answer 2a', 'Answer 2b', 'Answer 2c']) {
+        expect(find.descendant(of: card, matching: find.text(option)), findsOneWidget);
+      }
+      expect(inRow('Answer 2a', 'Correct answer'), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text('Your answer')), findsNothing);
+    });
+
+    testWidgets('the review fits a small phone with larger text', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _signedIn(tester);
       await _openExams(tester);
       await _startExam(tester);
@@ -185,8 +350,8 @@ void main() {
       await _finishAndSubmit(tester);
 
       await scrollAndTap(tester, find.textContaining('3. Question 3?'));
-      expect(find.text('Your answer: Answer 3b'), findsOneWidget);
-      expect(find.text('Correct answer: Answer 3a'), findsOneWidget);
+      await scrollAndTap(tester, find.text('Answer 3c'));
+      expect(tester.takeException(), isNull, reason: 'nothing overflows');
     });
 
     testWidgets('asks before submitting and says how many were answered', (tester) async {
@@ -401,6 +566,51 @@ void main() {
       expect(await app.store.pending('u1'), isEmpty);
       expect(find.text('2 out of 3'), findsOneWidget);
       expect(find.text('You passed'), findsOneWidget);
+    });
+
+    testWidgets('the result card stays readable on a small phone with larger text', (tester) async {
+      // A 360-wide phone and 1.3x text. The review link is long, and used to leave the
+      // score a sliver of width, so it wrapped one letter to a line.
+      tester.view.physicalSize = const Size(360, 700);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final app = await _signedIn(tester);
+      await _openExams(tester);
+      await prepare(tester);
+      await _goOffline(tester, app);
+      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _takeExam(tester);
+      await _finishAndSubmit(tester);
+      await tester.tap(find.text('Close'));
+      await settle(tester);
+      await _goOnline(tester, app);
+
+      for (final label in ['2 out of 3', 'You passed']) {
+        final finder = find.text(label);
+        await tester.scrollUntilVisible(
+          finder,
+          200,
+          scrollable: find.byType(Scrollable).hitTestable().first,
+        );
+        // On one line, the text is as tall as the same text laid out without a width limit.
+        final paragraph = tester.renderObject<RenderParagraph>(finder);
+        final oneLine = TextPainter(
+          text: paragraph.text,
+          textDirection: TextDirection.ltr,
+          textScaler: paragraph.textScaler,
+        )..layout();
+        expect(
+          paragraph.size.height,
+          lessThanOrEqualTo(oneLine.height + 1),
+          reason: '"$label" must be on one line, not wrapped',
+        );
+      }
+      final review = find.text('Review your answers');
+      expect(tester.getRect(review).right, lessThanOrEqualTo(360));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('"Send now" sends the queue on request', (tester) async {

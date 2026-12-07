@@ -1,12 +1,18 @@
 # Progress
 
-Last updated: 2 December 2026.
+Last updated: 7 December 2026.
 
 Payment works in the app the way it does on the website, because there is no MoMo
 API: the student dials the MoMo code and the forwarded payment SMS confirms it.
 The app starts a checkout first, so the server knows which plan is being bought.
-As on the website, paying signs a new student in, and the SMS code lets them choose a password for next time. Purchasing is on by
+As on the website, paying signs a new student in, and every payment sends the student a new password by SMS. Purchasing is on by
 default; `--dart-define=PURCHASES_ENABLED=false` makes a sign-in-only build.
+
+Answer explanations: when a student's plan includes them (an administrator
+switches this on per plan), choosing an answer in an online exam shows the
+explanation and makes that answer final. The review after any exam shows them
+too. Offline exams show them only in the review, once the answers are sent: the
+phone never holds them beforehand. **Not tried on a phone yet.**
 
 ## Phases
 
@@ -58,7 +64,7 @@ default; `--dart-define=PURCHASES_ENABLED=false` makes a sign-in-only build.
   connection never signs anyone out, only a definite "session over" answer does.
   Each phone has a random install id (not a hardware id) and is registered with
   the server; at the device limit the student chooses a phone to replace.
-- Forgotten or first password: SMS code, then a new password.
+- Forgotten password: SMS code, then a new password. A payment also sends a new password by SMS.
 - Exams (`lib/features/exams/`, `lib/features/examinations/`): start (retry-safe),
   questions with pictures, a countdown from the server's deadline, answers kept on
   the phone, submit, result and answer review, history, resume.
@@ -78,6 +84,7 @@ default; `--dart-define=PURCHASES_ENABLED=false` makes a sign-in-only build.
 
 | Endpoint | Used by | Checked live |
 |----------|---------|:---:|
+| `POST v1/examinations/attempts/{id}/reveal` | Answer explanation in an exam | no |
 | `GET plans?locale=` | Plans, payment | yes |
 | `GET lessons?locale=` | Lessons | yes, as a guest |
 | `GET lessons/{id}` | Lesson screen | no |
@@ -98,9 +105,12 @@ the live web payment page on 1 December 2026. Change both together.
 
 The app never calls `users/payment-status` or `accessexam`.
 
+A signed-in student starts on the Exams tab, after logging in and when the app opens
+(the website already opens its exam page). Visitors still start on the home page.
+
 ## Tests
 
-`flutter analyze`: no issues. `flutter test`: **259 passed**. They cover the session
+`flutter analyze`: no issues. `flutter test`: **271 passed**. They cover the session
 and refresh rules, sign-in, the device limit, recovery, sign-out, my phones, plan,
 notifications, the update gate, the exam flow online and offline, the send queue
 against a simulated server, the local database, the lesson screen, saved files,

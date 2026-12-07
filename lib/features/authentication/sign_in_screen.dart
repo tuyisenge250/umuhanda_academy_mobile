@@ -60,8 +60,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           );
       TextInput.finishAutofillContext();
       if (!mounted) return;
-      // Return to where the student was, for example the lesson list.
-      context.canPop() ? context.pop() : context.go(AppRoutes.home);
+      context.go(AppRoutes.signedInStart);
     } catch (error) {
       if (!mounted) return;
       setState(() {

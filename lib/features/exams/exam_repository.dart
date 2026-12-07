@@ -25,6 +25,19 @@ class ExamRepository {
     await _api.get('v1/examinations/attempts/${Uri.encodeComponent(attemptId)}'),
   );
 
+  /// Shows one question's explanation, which makes that answer final. Asking
+  /// again returns the first choice.
+  Future<RevealedAnswer> reveal({
+    required String attemptId,
+    required String questionId,
+    required String optionId,
+  }) async => RevealedAnswer.fromJson(
+    await _api.post(
+      'v1/examinations/attempts/${Uri.encodeComponent(attemptId)}/reveal',
+      body: {'questionId': questionId, 'optionId': optionId},
+    ),
+  );
+
   /// Sending it twice returns the same result.
   Future<ExamResult> submit({
     required String attemptId,

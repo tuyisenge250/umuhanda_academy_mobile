@@ -14,15 +14,24 @@ Needs Flutter 3.41 or later and the Android SDK.
 ```bash
 flutter pub get
 
+# Against a local web server on this computer, from a phone on USB
+# (start the server first: `npm run dev` in the web repository)
+adb reverse tcp:3000 tcp:3000
+flutter run
+
 # Against the live API
 flutter run --dart-define-from-file=config/production.json
 
-# Against a local web server on this computer, from the Android emulator
+# Against a local web server, from the Android emulator without adb reverse
 flutter run --dart-define-from-file=config/development.json
 ```
 
-Without a config file the app uses the live API. Plain HTTP works only for a
-local server in debug builds. Never put secrets in `config/`.
+In VS Code, **Phone: local backend** runs the first two commands. `adb reverse` makes
+the phone's `localhost:3000` reach this computer; run it again after reconnecting the cable.
+
+Without a config file, debug builds use `http://localhost:3000/api`, and profile and
+release builds use the live API. Plain HTTP works only for a local server in debug
+builds. Never put secrets in `config/`.
 
 ## Check
 

@@ -101,7 +101,7 @@ void main() {
     });
   });
 
-  testWidgets('a visitor buys a plan, then chooses a password with the SMS code', (
+  testWidgets('a visitor buys a plan and gets the password by SMS', (
     tester,
   ) async {
     String? copied;
@@ -169,10 +169,12 @@ void main() {
     expect(find.text('Exam attempts left: 42'), findsOneWidget);
     expect(app.tokens.session, isNotNull);
     expect(app.tokens.session!.refreshToken, 'refresh-1');
-    // They are told how to choose a password for next time.
-    expect(find.textContaining('We sent a code to 0780000000'), findsOneWidget);
+    // They are told where their password is, for next time.
+    expect(find.textContaining('We sent your password to 0780000000'), findsOneWidget);
 
-    await _tapText(tester, 'Go to home');
+    await _tapText(tester, 'Go to exams');
+    expect(selectedTab(tester), examsTab);
+    await openTab(tester, 'Home');
     expect(find.textContaining('TEST STUDENT'), findsOneWidget);
     _expectOnlySafeRequests(app.backend);
   });
@@ -196,7 +198,9 @@ void main() {
 
     expect(find.text('Payment received'), findsOneWidget);
     expect(
-      find.text('Log in with your password to see your access.'),
+      find.text(
+        'We sent a new password to your phone by SMS. Log in with it to see your access.',
+      ),
       findsOneWidget,
     );
     expect(
@@ -294,6 +298,7 @@ void main() {
       saved: _english,
       token: fakeToken(),
     );
+    await openTab(tester, 'Home');
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
 
@@ -305,6 +310,7 @@ void main() {
     expect(find.textContaining('No payment received yet'), findsOneWidget);
     expect(find.text('Payment received'), findsNothing);
 
+    final balancesBefore = app.backend.requestsTo('v1/entitlements').length;
     app.backend.attempts = 92;
     await _tapText(tester, 'I have paid');
 
@@ -319,7 +325,11 @@ void main() {
       'language': 'en',
     });
 
-    await _tapText(tester, 'Go to home');
+    await _tapText(tester, 'Go to exams');
+    expect(selectedTab(tester), examsTab);
+    // The exams tab was already open before paying: it must ask for the balance again.
+    expect(app.backend.requestsTo('v1/entitlements').length, greaterThan(balancesBefore));
+    await openTab(tester, 'Home');
     expect(find.text('92'), findsOneWidget);
     _expectOnlySafeRequests(app.backend);
   });
@@ -331,6 +341,7 @@ void main() {
       saved: _english,
       token: fakeToken(),
     );
+    await openTab(tester, 'Home');
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
     await _tapText(tester, 'Continue');
@@ -355,6 +366,7 @@ void main() {
       token: fakeToken(),
       backend: backend,
     );
+    await openTab(tester, 'Home');
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
 
@@ -398,11 +410,11 @@ void main() {
     );
     expect(find.text('Paiement reçu'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.textContaining('Nous avons envoyé un code'),
+      find.textContaining('Nous avons envoyé votre mot de passe'),
       300,
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
-    expect(find.textContaining('Nous avons envoyé un code'), findsOneWidget);
+    expect(find.textContaining('Nous avons envoyé votre mot de passe'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

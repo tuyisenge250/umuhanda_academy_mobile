@@ -86,6 +86,8 @@ void main() {
     await _openSignIn(tester);
     await _submit(tester);
 
+    expect(selectedTab(tester), examsTab, reason: 'logging in opens the exams');
+    await openTab(tester, 'Home');
     expect(find.text('TEST STUDENT'), findsOneWidget);
     expect(find.text('42'), findsOneWidget);
     expect(find.textContaining('TEST PLAN until'), findsOneWidget);
@@ -192,12 +194,33 @@ void main() {
     expect(tab('Home'), findsOneWidget);
   });
 
-  testWidgets('a saved session opens straight to the dashboard', (
-    tester,
-  ) async {
-    await pumpApp(tester, saved: _english, token: fakeToken());
+  testWidgets('a saved session opens straight to the exams', (tester) async {
+    final app = await pumpApp(tester, saved: _english, token: fakeToken());
 
+    expect(selectedTab(tester), examsTab);
+    expect(find.widgetWithText(AppBar, 'Exams'), findsOneWidget);
+    expect(app.backend.requestsTo('results'), isEmpty, reason: 'the home page was not loaded first');
+
+    await openTab(tester, 'Home');
+    expect(selectedTab(tester), homeTab, reason: 'the home tab can still be visited');
     expect(find.text('TEST STUDENT'), findsOneWidget);
+  });
+
+  testWidgets('a visitor still starts on the home page', (tester) async {
+    await pumpApp(tester, saved: _english);
+
+    expect(selectedTab(tester), homeTab);
+    expect(landingLogIn, findsOneWidget);
+  });
+
+  testWidgets('logging in from the lesson list also opens the exams', (tester) async {
+    await pumpApp(tester, saved: _english);
+    await openTab(tester, 'Lessons');
+    await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Log in').first);
+
+    await _submit(tester);
+
+    expect(selectedTab(tester), examsTab);
   });
 
   testWidgets('a sign-in that has run out is reported and removed', (
@@ -225,6 +248,7 @@ void main() {
       session: fakeSession(accessExpiresAt: DateTime.utc(2026, 11, 30)),
     );
 
+    await openTab(tester, 'Home');
     expect(find.text('TEST STUDENT'), findsOneWidget);
     expect(find.text('Your session ended. Log in again.'), findsNothing);
     expect(app.backend.requestsTo('v1/auth/refresh'), hasLength(1));
@@ -257,6 +281,8 @@ void main() {
       backend: backend,
     );
 
+    await openTab(tester, 'Home');
+
     expect(find.text('Your session ended. Log in again.'), findsOneWidget);
     expect(find.text('TEST STUDENT'), findsNothing);
     expect(app.tokens.token, isNull);
@@ -280,6 +306,8 @@ void main() {
     await _openSignIn(tester);
     await _submit(tester);
 
+    expect(selectedTab(tester), examsTab);
+    await openTab(tester, 'Home');
     expect(find.text('SECOND STUDENT'), findsOneWidget);
     expect(find.text('TEST STUDENT'), findsNothing);
   });
@@ -292,6 +320,8 @@ void main() {
       token: fakeToken(),
       backend: backend,
     );
+
+    await openTab(tester, 'Home');
 
     expect(find.text('No internet connection'), findsOneWidget);
 
@@ -314,6 +344,8 @@ void main() {
       backend: backend,
     );
 
+    await openTab(tester, 'Home');
+
     expect(find.text('Could not load'), findsOneWidget);
   });
 
@@ -325,6 +357,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await pumpApp(tester, saved: {'locale': 'fr'}, token: fakeToken());
+    await openTab(tester, 'Accueil');
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await settle(tester);
     await openTab(tester, 'Compte');

@@ -151,6 +151,11 @@ class _ExaminationsScreenState extends ConsumerState<ExaminationsScreen> {
     final l10n = AppLocalizations.of(context);
     final userId = ref.watch(currentUserIdProvider);
     final online = ref.watch(isOnlineProvider).valueOrNull ?? true;
+    // This tab stays alive, so look again when someone else logs in or the saved sign-in loads.
+    ref.listen(currentUserIdProvider, (_, _) {
+      setState(() => _openDraft = null);
+      _findOpenDraft();
+    });
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navExams)),
@@ -310,16 +315,46 @@ class _SyncedTicket extends ConsumerWidget {
     final result = ExamResult.fromJson(
       (jsonDecode(ticket.resultJson!) as Map).cast<String, dynamic>(),
     );
+    final text = Theme.of(context).textTheme;
+    // Not a ListTile: its trailing widget takes as much width as it asks for, and the
+    // review link is long in Kinyarwanda, which left the score a few pixels to wrap in.
+    // The link sits under the result instead, so nothing competes for the score's width.
     return SurfaceBox(
-      padding: EdgeInsets.zero,
-      child: ListTile(
-        leading: Icon(result.passed ? Icons.check_circle : Icons.cancel_outlined),
-        title: Text(l10n.resultScore(result.score, result.total)),
-        subtitle: Text(result.passed ? l10n.resultPassed : l10n.resultFailed),
-        trailing: TextButton(
-          onPressed: () => context.push(AppRoutes.examResult(result.resultId), extra: result),
-          child: Text(l10n.resultReview),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(result.passed ? Icons.check_circle : Icons.cancel_outlined),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.resultScore(result.score, result.total),
+                      style: text.titleMedium,
+                    ),
+                    Text(
+                      result.passed ? l10n.resultPassed : l10n.resultFailed,
+                      style: text.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+              alignment: Alignment.centerLeft,
+            ),
+            onPressed: () => context.push(AppRoutes.examResult(result.resultId), extra: result),
+            child: Text(l10n.resultReview),
+          ),
+        ],
       ),
     );
   }

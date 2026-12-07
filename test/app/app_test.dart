@@ -84,6 +84,8 @@ void main() {
   testWidgets('a student sees the logo on the home page', (tester) async {
     await pumpApp(tester, saved: {'locale': 'en'}, token: fakeToken());
 
+    await openTab(tester, 'Home');
+
     expect(find.byType(BrandLogo), findsOneWidget);
   });
 

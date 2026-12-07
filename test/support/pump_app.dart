@@ -226,6 +226,13 @@ Future<void> settle(WidgetTester tester) async {
 Finder tab(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
+/// The tab that is showing: 0 home, 1 lessons, 2 exams, 3 account.
+int selectedTab(WidgetTester tester) =>
+    tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
+
+const homeTab = 0;
+const examsTab = 2;
+
 Future<void> openTab(WidgetTester tester, String label) async {
   await tester.tap(tab(label));
   await settle(tester);

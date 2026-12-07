@@ -14,10 +14,17 @@ void main() {
       );
     });
 
-    test('defaults to the production www host over HTTPS', () {
+    test('a release build defaults to the production www host over HTTPS', () {
       expect(
         AppConfig.fromEnvironment().apiBaseUrl.toString(),
         '${AppConfig.productionApiBaseUrl}/',
+      );
+    });
+
+    test('a debug build defaults to the server on this computer', () {
+      expect(
+        AppConfig.fromEnvironment(allowLocalHttp: true).apiBaseUrl.toString(),
+        '${AppConfig.localApiBaseUrl}/',
       );
     });
 

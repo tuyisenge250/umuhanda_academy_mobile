@@ -59,7 +59,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get passwordLabel => 'Ijambo ry\'ibanga';
 
   @override
-  String get passwordHint => 'Ijambo ry\'ibanga wahisemo';
+  String get passwordHint => 'Iryo twakohereje muri SMS, cyangwa iryo wahisemo';
 
   @override
   String get passwordRequired => 'Injiza ijambo ryibanga.';
@@ -72,7 +72,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get passwordBySms =>
-      'Nyuma yo kwishyura bwa mbere tukohereza kode kuri SMS. Uyikoreshe uhitamo ijambo ry\'ibanga ryawe.';
+      'Nyuma yo kwishyura, tukoherereza ijambo ry\'ibanga kuri SMS.';
 
   @override
   String forgotPassword(String phone) {
@@ -390,7 +390,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get confirmedMessage => 'Uburenganzira bwawe bushya burakora.';
 
   @override
-  String get goHome => 'Jya ahabanza';
+  String get goToExams => 'Jya ku bizamini';
 
   @override
   String get smsTitle => 'Twakiriye ubwishyu';
@@ -443,8 +443,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get showLess => 'Gabanya';
 
   @override
-  String get forgotPasswordLink =>
-      'Wibagiwe ijambo ry\'ibanga, cyangwa ni ubwa mbere?';
+  String get forgotPasswordLink => 'Wibagiwe ijambo ry\'ibanga?';
 
   @override
   String get errorInvalidCredentials =>
@@ -781,6 +780,22 @@ class AppLocalizationsRw extends AppLocalizations {
   String get resultWrong => 'Si cyo';
 
   @override
+  String get explanationTitle => 'Ibisobanuro';
+
+  @override
+  String get explanationWarning =>
+      'Nuhitamo igisubizo urabona ibisobanuro, ntushobora kongera kugihindura.';
+
+  @override
+  String get explanationFinal => 'Igisubizo cyawe ntigishobora guhinduka.';
+
+  @override
+  String get explanationShow => 'Reba ibisobanuro';
+
+  @override
+  String get explanationLoading => 'Turimo gushaka ibisobanuro';
+
+  @override
   String get offlineBanner =>
       'Nta interineti ufite. Amasomo wabitse n\'ibizamini byo hanze y\'interineti biracyakora.';
 
@@ -916,11 +931,11 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get paidHasPassword =>
-      'Injira ukoresheje ijambo ry\'ibanga ryawe urebe uburenganzira bwawe.';
+      'Twohereje ijambo ry\'ibanga rishya kuri telefoni yawe muri SMS. Rikoreshe winjire urebe uburenganzira bwawe.';
 
   @override
-  String paidChooseLater(String phone) {
-    return 'Twohereje kode kuri $phone. Kugira ngo uzongere kwinjira, koresha \"Wibagiwe ijambo ry\'ibanga, cyangwa ni ubwa mbere?\" uhitamo ijambo ry\'ibanga ukoresheje iyo kode.';
+  String paidPasswordSent(String phone) {
+    return 'Twohereje ijambo ry\'ibanga kuri $phone muri SMS. Rikoreshe igihe uzongera kwinjira.';
   }
 
   @override

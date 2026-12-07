@@ -32,12 +32,18 @@ export 'app_routes.dart';
 /// public, and screens that need an account show a sign-in prompt in place of
 /// private data.
 final appRouterProvider = Provider<GoRouter>((ref) {
+  var launching = true;
   final router = GoRouter(
     initialLocation: AppRoutes.home,
     redirect: (context, state) {
+      // Only when the app opens: afterwards the home tab is the student's to visit.
+      if (launching) {
+        launching = false;
+        if (state.matchedLocation == AppRoutes.home) return _launchRedirect(ref);
+      }
       if (state.matchedLocation == AppRoutes.signIn &&
           ref.read(currentUserIdProvider) != null) {
-        return AppRoutes.home;
+        return AppRoutes.signedInStart;
       }
       // Sign-in-only release: there is nowhere to pay inside the app.
       if (state.matchedLocation.startsWith('/pay/') &&
@@ -134,6 +140,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// A student who is still signed in from before starts on the exams; a visitor stays on
+/// the home page. Reading the saved sign-in does not use the network.
+Future<String?> _launchRedirect(Ref ref) async =>
+    await ref.read(authControllerProvider.future) is SignedIn
+    ? AppRoutes.signedInStart
+    : null;
 
 StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (context, state) => screen)],

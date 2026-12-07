@@ -148,6 +148,7 @@ void main() {
       purchases: true,
     );
 
+    await openTab(tester, 'Home');
     await _checkPage(tester, 'home');
     for (final tabName in ['Lessons', 'Exams', 'Account']) {
       await openTab(tester, tabName);
@@ -164,6 +165,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('phoneField')), '0780000000');
     await tester.enterText(find.byKey(const Key('passwordField')), 'x');
     await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Log in'));
+    await openTab(tester, 'Home');
     await scrollAndTap(tester, find.text('Buy or renew a plan'));
     await scrollAndTap(tester, find.byKey(const Key('buy-p1')));
     await scrollAndTap(tester, find.text('Continue'));

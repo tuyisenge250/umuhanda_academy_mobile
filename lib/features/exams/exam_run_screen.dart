@@ -16,6 +16,7 @@ import '../../core/widgets/boxes.dart';
 import '../../core/widgets/failure_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../authentication/auth_controller.dart';
+import 'answer_widgets.dart';
 import 'exam_image.dart';
 import 'exam_models.dart';
 import 'exam_repository.dart';
@@ -35,6 +36,13 @@ class ExamRunScreen extends ConsumerStatefulWidget {
 
 class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
   final Map<String, String> _answers = {};
+
+  // Explanations: questions that offer one, those already shown (their answer
+  // is final), those being fetched, and failures worth retrying.
+  late final Set<String> _described = {..._session.described};
+  final Map<String, RevealedAnswer> _revealed = {};
+  final Set<String> _revealing = {};
+  final Map<String, Object> _revealErrors = {};
   int _index = 0;
   late Duration _remaining;
   Timer? _ticker;
@@ -49,6 +57,10 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
   void initState() {
     super.initState();
     _remaining = _session.remaining(ref.read(clockProvider)());
+    for (final shown in _session.revealed) {
+      _revealed[shown.questionId] = shown;
+      _answers[shown.questionId] = shown.selectedOptionId;
+    }
     _restoreAnswers();
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
@@ -63,8 +75,13 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
     final userId = _userId;
     if (userId == null) return;
     final saved = await ref.read(localStoreProvider).loadDraft(userId, _session.id);
-    if (saved != null && mounted && _answers.isEmpty) {
-      setState(() => _answers.addAll(saved));
+    if (saved != null && mounted) {
+      // Never over an answer given meanwhile, or one the server holds as final.
+      setState(() {
+        for (final entry in saved.entries) {
+          _answers.putIfAbsent(entry.key, () => entry.value);
+        }
+      });
     }
   }
 
@@ -76,10 +93,49 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
   }
 
   void _choose(ExamQuestion question, ExamOption option) {
+    if (_revealed.containsKey(question.id) || _revealing.contains(question.id)) return;
     setState(() => _answers[question.id] = option.id);
+    _saveDraft();
+    if (_described.contains(question.id)) unawaited(_reveal(question.id, option.id));
+  }
+
+  void _saveDraft() {
     final userId = _userId;
-    if (userId != null) {
-      unawaited(ref.read(localStoreProvider).saveDraft(userId, _session.id, _answers));
+    if (userId == null || _finished) return;
+    unawaited(ref.read(localStoreProvider).saveDraft(userId, _session.id, _answers));
+  }
+
+  Future<void> _reveal(String questionId, String optionId) async {
+    setState(() {
+      _revealing.add(questionId);
+      _revealErrors.remove(questionId);
+    });
+    try {
+      final shown = await ref.read(examRepositoryProvider).reveal(
+        attemptId: _session.id,
+        questionId: questionId,
+        optionId: optionId,
+      );
+      if (!mounted) return;
+      setState(() {
+        _revealed[questionId] = shown;
+        // The server's choice wins: it may already hold an earlier one.
+        _answers[questionId] = shown.selectedOptionId;
+      });
+      _saveDraft();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        // The plan or the question changed meanwhile: there is nothing to show.
+        if (error is AppFailure &&
+            (error.code == 'DESCRIPTION_NOT_ALLOWED' || error.code == 'NO_DESCRIPTION')) {
+          _described.remove(questionId);
+        } else {
+          _revealErrors[questionId] = error;
+        }
+      });
+    } finally {
+      if (mounted) setState(() => _revealing.remove(questionId));
     }
   }
 
@@ -225,6 +281,10 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
     final question = questions[_index];
     final last = _index == questions.length - 1;
     final low = _remaining.inSeconds <= 60;
+    final shown = _revealed[question.id];
+    final chosenId = _answers[question.id];
+    final offersExplanation = _described.contains(question.id);
+    final revealError = _revealErrors[question.id];
 
     return PopScope(
       canPop: _finished,
@@ -266,6 +326,8 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
               LinearProgressIndicator(value: (_index + 1) / questions.length),
               Expanded(
                 child: PageBody(
+                  // A new question starts at the top.
+                  key: ValueKey(question.id),
                   children: [
                     Text(question.text, style: text.titleLarge),
                     if (question.imagePath != null) ...[
@@ -273,29 +335,61 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
                       SizedBox(height: 180, child: ExamImage(question.imagePath!)),
                     ],
                     const SizedBox(height: AppSpacing.xl),
-                    RadioGroup<String>(
-                      groupValue: _answers[question.id],
-                      onChanged: (id) {
-                        if (id == null || _submitting) return;
-                        _choose(question, question.options.firstWhere((o) => o.id == id));
-                      },
-                      child: Column(
-                        children: [
-                          for (final option in question.options)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                              child: SurfaceBox(
-                                padding: EdgeInsets.zero,
-                                child: RadioListTile<String>(
-                                  key: Key('option-${option.id}'),
-                                  value: option.id,
-                                  title: Text(option.text),
+                    if (shown != null) ...[
+                      for (final option in question.options)
+                        AnswerOptionRow(
+                          text: option.text,
+                          isCorrect: option.id == shown.correctOptionId,
+                          isChosen: option.id == shown.selectedOptionId,
+                        ),
+                      const SizedBox(height: AppSpacing.md),
+                      ExplanationBox(shown.description),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(l10n.explanationFinal, style: text.bodyMedium),
+                    ] else ...[
+                      // Said before the tap, because the tap cannot be undone.
+                      if (offersExplanation && chosenId == null) ...[
+                        Text(l10n.explanationWarning, style: text.bodyMedium),
+                        const SizedBox(height: AppSpacing.md),
+                      ],
+                      RadioGroup<String>(
+                        groupValue: chosenId,
+                        onChanged: (id) {
+                          if (id == null || _submitting) return;
+                          _choose(question, question.options.firstWhere((o) => o.id == id));
+                        },
+                        child: Column(
+                          children: [
+                            for (final option in question.options)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                                child: SurfaceBox(
+                                  padding: EdgeInsets.zero,
+                                  child: RadioListTile<String>(
+                                    key: Key('option-${option.id}'),
+                                    value: option.id,
+                                    title: Text(option.text),
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
+                      if (_revealing.contains(question.id))
+                        LinearProgressIndicator(semanticsLabel: l10n.explanationLoading)
+                      else if (offersExplanation && chosenId != null) ...[
+                        // Not shown yet: it failed, or the answer was given earlier.
+                        if (revealError != null) ...[
+                          NoticeBox(_message(l10n, revealError), icon: Icons.error_outline),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                        OutlinedButton(
+                          key: const Key('showExplanation'),
+                          onPressed: () => _reveal(question.id, chosenId),
+                          child: Text(l10n.explanationShow),
+                        ),
+                      ],
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       NoticeBox(_message(l10n, _error!), icon: Icons.error_outline),

@@ -46,6 +46,28 @@ class ExamQuestion {
   };
 }
 
+/// What the server shows once an answer is final: which option is right and why.
+class RevealedAnswer {
+  const RevealedAnswer({
+    required this.questionId,
+    required this.selectedOptionId,
+    required this.correctOptionId,
+    required this.description,
+  });
+
+  factory RevealedAnswer.fromJson(Json json) => RevealedAnswer(
+    questionId: json.require<String>('questionId'),
+    selectedOptionId: json.require<String>('selectedOptionId'),
+    correctOptionId: json.optional<String>('correctOptionId'),
+    description: json.require<String>('description'),
+  );
+
+  final String questionId;
+  final String selectedOptionId;
+  final String? correctOptionId;
+  final String description;
+}
+
 enum ExamMode { online, offline }
 
 /// An exam that is open. Online, [deadline] is the server's deadline; offline
@@ -58,6 +80,8 @@ class ExamSession {
     required this.durationSec,
     this.deadline,
     this.startedAt,
+    this.described = const {},
+    this.revealed = const [],
   });
 
   factory ExamSession.fromAttempt(Json json) => ExamSession(
@@ -66,6 +90,10 @@ class ExamSession {
     durationSec: json.optional<int>('durationSec') ?? 1200,
     deadline: json.optionalDate('deadlineAt'),
     questions: json.requireObjects('questions').map(ExamQuestion.fromJson).toList(),
+    described: {...?json.optional<List<dynamic>>('describedQuestionIds')?.whereType<String>()},
+    revealed: json['revealed'] == null
+        ? const []
+        : json.requireObjects('revealed').map(RevealedAnswer.fromJson).toList(),
   );
 
   final ExamMode mode;
@@ -76,6 +104,13 @@ class ExamSession {
   final int durationSec;
   final DateTime? deadline;
   final DateTime? startedAt;
+
+  /// Questions this student can see an explanation for as soon as they answer.
+  /// Empty offline, and when their plan does not include explanations.
+  final Set<String> described;
+
+  /// Answers already final because their explanation was shown.
+  final List<RevealedAnswer> revealed;
 
   /// Time left at [now], never negative. Offline this uses the phone's clock,
   /// which the server cannot check: see docs/offline-exams.md.
@@ -98,6 +133,7 @@ class ReviewItem {
     required this.correctOptionId,
     required this.isCorrect,
     this.imagePath,
+    this.description,
   });
 
   factory ReviewItem.fromJson(Json json) => ReviewItem(
@@ -108,11 +144,15 @@ class ReviewItem {
     selectedOptionId: json.optional<String>('selectedOptionId') ?? '',
     correctOptionId: json.optional<String>('correctOptionId'),
     isCorrect: json.require<bool>('isCorrect'),
+    description: json.optional<String>('description'),
   );
 
   final String id;
   final String text;
   final String? imagePath;
+
+  /// The explanation, when the student's plan includes it.
+  final String? description;
   final List<ExamOption> options;
   final String selectedOptionId;
   final String? correctOptionId;

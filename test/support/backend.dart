@@ -80,6 +80,13 @@ class FakeBackend {
   /// When set, `v1/examinations/attempts/a1/submit` answers with this failure.
   ResponseBody Function()? submitOverride;
 
+  /// Questions the student's plan shows an explanation for. Empty: their plan
+  /// does not include explanations.
+  Set<String> described = {};
+
+  /// Answers made final by showing their explanation.
+  final Map<String, String> revealed = {};
+
   /// What the exam start has produced, for assertions.
   int attemptsStarted = 0;
   final Set<String> seenStartKeys = {};
@@ -122,6 +129,7 @@ class FakeBackend {
       'v1/examinations/attempts' => _startAttempt(),
       'v1/examinations/attempts/a1' => success(_attempt('a1')),
       'v1/examinations/attempts/a1/submit' => _submit(options),
+      'v1/examinations/attempts/a1/reveal' => _reveal(options),
       'v1/examinations/results' => success({
         'results': [
           {'id': 'r1', 'score': 2, 'total': 3, 'percent': 66.7, 'passed': true, 'taken_at': '2026-11-30T08:00:00.000Z', 'duration_sec': 600, 'attemptId': 'a0'},
@@ -279,7 +287,28 @@ class FakeBackend {
     'deadlineAt': '2026-12-01T10:20:00.000Z',
     'durationSec': 1200,
     'questions': questions(image: examImage),
+    'describedQuestionIds': described.toList(),
+    'revealed': [for (final e in revealed.entries) _shown(e.key, e.value)],
   };
+
+  static String _right(String questionId) => '${questionId.replaceFirst('q', 'o')}a';
+
+  static Map<String, Object?> _shown(String questionId, String optionId) => {
+    'questionId': questionId,
+    'selectedOptionId': optionId,
+    'correctOptionId': _right(questionId),
+    'isCorrect': optionId == _right(questionId),
+    'description': 'Why $questionId',
+  };
+
+  /// The first choice stays, as on the server.
+  ResponseBody _reveal(RequestOptions o) {
+    final body = o.data as Map;
+    final questionId = body['questionId'] as String;
+    if (!described.contains(questionId)) return failure(403, 'DESCRIPTION_NOT_ALLOWED');
+    revealed.putIfAbsent(questionId, () => body['optionId'] as String);
+    return success(_shown(questionId, revealed[questionId]!));
+  }
 
   /// A picture on the first question of every exam, or null.
   String? examImage;
@@ -304,6 +333,7 @@ class FakeBackend {
           'correctOptionId': '${'${q['id']}'.replaceFirst('q', 'o')}a',
           'selectedOptionId': answers[q['id']] ?? '',
           'isCorrect': answers[q['id']] == '${'${q['id']}'.replaceFirst('q', 'o')}a',
+          'description': described.contains(q['id']) ? 'Why ${q['id']}' : null,
         },
     ];
     final score = review.where((r) => r['isCorrect'] == true).length;

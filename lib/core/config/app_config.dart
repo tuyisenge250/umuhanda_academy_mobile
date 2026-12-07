@@ -40,15 +40,19 @@ class AppConfig {
   /// which is not safe to rely on for requests that carry a body.
   static const String productionApiBaseUrl = 'https://www.umuhandawacu.com/api';
 
+  /// What a debug build uses without a config file: the web server on this
+  /// computer. A phone reaches it after `adb reverse tcp:3000 tcp:3000`.
+  static const String localApiBaseUrl = 'http://localhost:3000/api';
+
   /// Hosts that mean "this computer" from a debug build: the Android emulator
   /// alias and loopback.
   static const Set<String> _localHosts = {'10.0.2.2', 'localhost', '127.0.0.1'};
 
+  /// [allowLocalHttp] is true only in debug builds. Those default to the local
+  /// server, so a plain `flutter run` never touches the live site by accident.
   factory AppConfig.fromEnvironment({bool allowLocalHttp = false}) {
-    const url = String.fromEnvironment(
-      'API_BASE_URL',
-      defaultValue: productionApiBaseUrl,
-    );
+    const url = String.fromEnvironment('API_BASE_URL');
+    final defaultUrl = allowLocalHttp ? localApiBaseUrl : productionApiBaseUrl;
     const merchantCode = String.fromEnvironment(
       'MOMO_MERCHANT_CODE',
       defaultValue: _defaultMerchantCode,
@@ -66,7 +70,7 @@ class AppConfig {
       defaultValue: defaultAppVersion,
     );
     return AppConfig.parse(
-      url,
+      url.isEmpty ? defaultUrl : url,
       allowLocalHttp: allowLocalHttp,
       momoMerchantCode: merchantCode,
       momoRecipientName: recipientName,

@@ -29,6 +29,7 @@ void main() {
         purchases: false,
       );
 
+      await openTab(tester, 'Home');
       expect(find.text('TEST STUDENT'), findsOneWidget);
       expect(find.text('Buy or renew a plan'), findsNothing);
     });
