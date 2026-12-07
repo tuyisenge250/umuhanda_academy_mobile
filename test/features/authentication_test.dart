@@ -124,26 +124,26 @@ void main() {
 
     await _submit(tester, phone: '0720000000', password: '');
 
-    expect(find.textContaining('Enter a 10-digit number'), findsOneWidget);
+    expect(find.textContaining('10 digits: 073'), findsOneWidget);
     expect(find.text('Enter your password.'), findsOneWidget);
     expect(app.backend.requestsTo('v1/auth/login'), isEmpty);
   });
 
   for (final (status, code, message) in [
     (401, 'INVALID_CREDENTIALS', 'Wrong phone number or password.'),
-    (429, 'TOO_MANY_ATTEMPTS', 'Too many attempts. Wait a minute, then try again.'),
+    (429, 'TOO_MANY_ATTEMPTS', 'Too many tries. Wait a minute.'),
     (
       403,
       'ACCOUNT_DISABLED',
-      'This account is not active. Please contact support.',
+      'Account not active. Contact support.',
     ),
     (
       403,
       'DEVICE_BLOCKED',
-      'This phone is blocked. Please contact support.',
+      'Phone blocked. Contact support.',
     ),
-    (429, null, 'Too many attempts. Wait a minute, then try again.'),
-    (500, null, 'The server had a problem. Try again later.'),
+    (429, null, 'Too many tries. Wait a minute.'),
+    (500, null, 'Server problem. Try later.'),
   ]) {
     testWidgets('a failed sign-in explains HTTP $status $code', (tester) async {
       final backend = FakeBackend()

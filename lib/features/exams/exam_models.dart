@@ -16,13 +16,15 @@ class ExamOption {
   Json toJson() => {'id': id, 'text': text, 'order': order};
 }
 
-/// A question as shown during an exam: it carries no answer key.
+/// A question as shown during an exam. Online it carries no answer key. Offline,
+/// it brings its right option, and its explanation if it has one.
 class ExamQuestion {
   const ExamQuestion({
     required this.id,
     required this.text,
     required this.options,
     this.imagePath,
+    this.explanation,
   });
 
   factory ExamQuestion.fromJson(Json json) => ExamQuestion(
@@ -31,6 +33,13 @@ class ExamQuestion {
     imagePath: json.optional<String>('imagePath'),
     options: json.requireObjects('options').map(ExamOption.fromJson).toList()
       ..sort((a, b) => a.order.compareTo(b.order)),
+    explanation: switch (json['explanation']) {
+      final Json e => (
+        correctOptionId: e.optional<String>('correctOptionId'),
+        description: e.require<String>('description'),
+      ),
+      _ => null,
+    },
   );
 
   final String id;
@@ -38,15 +47,33 @@ class ExamQuestion {
   final String? imagePath;
   final List<ExamOption> options;
 
+  /// Only in an offline exam. Never shown before the student has answered, and
+  /// only in a chat exam. The description is empty when the question has none.
+  final ({String? correctOptionId, String description})? explanation;
+
+  /// What to show once [optionId] is chosen, when this phone already holds it.
+  RevealedAnswer? shownFor(String optionId) => switch (explanation) {
+    final e? => RevealedAnswer(
+      questionId: id,
+      selectedOptionId: optionId,
+      correctOptionId: e.correctOptionId,
+      description: e.description,
+    ),
+    null => null,
+  };
+
   Json toJson() => {
     'id': id,
     'question': text,
     'imagePath': imagePath,
     'options': options.map((o) => o.toJson()).toList(),
+    if (explanation case final e?)
+      'explanation': {'correctOptionId': e.correctOptionId, 'description': e.description},
   };
 }
 
-/// What the server shows once an answer is final: which option is right and why.
+/// Shown in a chat exam once an answer is final: which option is right, and why
+/// when the question has an explanation ([description] is empty otherwise).
 class RevealedAnswer {
   const RevealedAnswer({
     required this.questionId,
@@ -66,12 +93,20 @@ class RevealedAnswer {
   final String selectedOptionId;
   final String? correctOptionId;
   final String description;
+
+  bool get isCorrect => selectedOptionId == correctOptionId;
 }
 
 enum ExamMode { online, offline }
 
-/// An exam that is open. Online, [deadline] is the server's deadline; offline
-/// the phone counts [durationSec] from [startedAt].
+/// How the student takes an exam. [chat] asks one question at a time, replies
+/// with the right answer at once and has no time limit; [atEnd] is timed and shows
+/// the answers only after the whole exam has been submitted. Both are graded by
+/// the server in the same way.
+enum ExamStyle { chat, atEnd }
+
+/// An exam that is open. Online, [deadline] is the server's deadline, and there
+/// is none for a chat; offline the phone counts [durationSec] from [startedAt].
 class ExamSession {
   const ExamSession({
     required this.mode,
@@ -80,8 +115,8 @@ class ExamSession {
     required this.durationSec,
     this.deadline,
     this.startedAt,
-    this.described = const {},
     this.revealed = const [],
+    this.style = ExamStyle.atEnd,
   });
 
   factory ExamSession.fromAttempt(Json json) => ExamSession(
@@ -90,7 +125,6 @@ class ExamSession {
     durationSec: json.optional<int>('durationSec') ?? 1200,
     deadline: json.optionalDate('deadlineAt'),
     questions: json.requireObjects('questions').map(ExamQuestion.fromJson).toList(),
-    described: {...?json.optional<List<dynamic>>('describedQuestionIds')?.whereType<String>()},
     revealed: json['revealed'] == null
         ? const []
         : json.requireObjects('revealed').map(RevealedAnswer.fromJson).toList(),
@@ -105,12 +139,28 @@ class ExamSession {
   final DateTime? deadline;
   final DateTime? startedAt;
 
-  /// Questions this student can see an explanation for as soon as they answer.
-  /// Empty offline, and when their plan does not include explanations.
-  final Set<String> described;
-
-  /// Answers already final because their explanation was shown.
+  /// Answers already final because the right answer was shown.
   final List<RevealedAnswer> revealed;
+  final ExamStyle style;
+
+  /// A chat exam replies to every answer. Offline the phone must hold all the
+  /// right answers for that; exams saved by an earlier version do not.
+  bool get canChat => mode == ExamMode.online || questions.every((q) => q.explanation != null);
+
+  ExamSession inStyle(ExamStyle style) => ExamSession(
+    mode: mode,
+    id: id,
+    questions: questions,
+    durationSec: durationSec,
+    deadline: deadline,
+    startedAt: startedAt,
+    revealed: revealed,
+    style: style,
+  );
+
+  /// Whether the exam has a clock. Online the server decides, so that a student
+  /// is never cut off by a limit the screen did not show.
+  bool get timed => mode == ExamMode.online ? deadline != null : style != ExamStyle.chat;
 
   /// Time left at [now], never negative. Offline this uses the phone's clock,
   /// which the server cannot check: see docs/offline-exams.md.
@@ -151,7 +201,7 @@ class ReviewItem {
   final String text;
   final String? imagePath;
 
-  /// The explanation, when the student's plan includes it.
+  /// The explanation, when the question has one.
   final String? description;
   final List<ExamOption> options;
   final String selectedOptionId;

@@ -7,10 +7,10 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_spacing.dart';
 import '../../core/localization/locale_controller.dart';
 import '../../core/widgets/async_content.dart';
-import '../../core/widgets/boxes.dart';
 import '../../core/widgets/state_view.dart';
 import '../../l10n/app_localizations.dart';
 import '../authentication/auth_controller.dart';
+import 'lesson_path.dart';
 import 'lessons_repository.dart';
 
 class LessonsScreen extends ConsumerStatefulWidget {
@@ -72,10 +72,13 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
     };
     // A saved filter may not exist in another language.
     final selected = categories.containsKey(_categoryId) ? _categoryId : null;
+    final userId = ref.watch(currentUserIdProvider);
+    final watched = userId == null ? const <String>{} : ref.watch(watchedHereProvider(userId));
+    final path = buildPath(lessons, sequential: signedIn, watchedHere: watched);
     final visible = selected == null
-        ? lessons
-        : lessons.where((l) => l.categoryId == selected).toList();
-    final completed = lessons.where((l) => l.quizPassed).length;
+        ? path
+        : path.where((u) => u.categoryId == selected).toList();
+    final completed = path.expand((u) => u.steps).where((s) => s.state == PathState.done).length;
 
     return Align(
       alignment: Alignment.topCenter,
@@ -104,12 +107,11 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            for (final lesson in visible)
-              _LessonTile(
-                lesson: lesson,
-                onTap: () => lesson.accessible
-                    ? context.push(AppRoutes.lesson(lesson.id))
-                    : _explain(context, lesson, signedIn: signedIn),
+            for (final unit in visible)
+              LessonPathUnit(
+                unit: unit,
+                showProgress: signedIn,
+                onTap: (step) => _openStep(context, step, signedIn: signedIn),
               ),
           ],
         ),
@@ -136,11 +138,22 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
     ),
   );
 
-  /// Why a lesson is locked, and what to do about it.
-  void _explain(BuildContext context, Lesson lesson, {required bool signedIn}) {
+  void _openStep(BuildContext context, PathStep step, {required bool signedIn}) {
+    switch (step.state) {
+      case PathState.done || PathState.open:
+        context.push(AppRoutes.lesson(step.lesson.id));
+      case PathState.waiting:
+        ScaffoldMessenger.of(context)
+          ..clearSnackBars()
+          ..showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).lessonFinishPrevious)));
+      case PathState.planLocked:
+        _explain(context, signedIn: signedIn);
+    }
+  }
+
+  /// Why a lesson is outside the plan, and what to do about it.
+  void _explain(BuildContext context, {required bool signedIn}) {
     final l10n = AppLocalizations.of(context);
-    // Only locked lessons come here: an unlocked one opens in its own screen.
-    const locked = true;
     final router = GoRouter.of(context);
     showModalBottomSheet<void>(
       context: context,
@@ -168,7 +181,7 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
                 signedIn ? l10n.lockedMessage : l10n.lockedGuestMessage,
               ),
               const SizedBox(height: AppSpacing.xl),
-              if (locked && !signedIn) ...[
+              if (!signedIn) ...[
                 FilledButton(
                   onPressed: () {
                     Navigator.of(sheet).pop();
@@ -178,16 +191,14 @@ class _LessonsScreenState extends ConsumerState<LessonsScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
               ],
-              if (locked) ...[
-                OutlinedButton(
-                  onPressed: () {
-                    Navigator.of(sheet).pop();
-                    router.push(AppRoutes.plans);
-                  },
-                  child: Text(l10n.viewPlans),
-                ),
-                const SizedBox(height: AppSpacing.sm),
-              ],
+              OutlinedButton(
+                onPressed: () {
+                  Navigator.of(sheet).pop();
+                  router.push(AppRoutes.plans);
+                },
+                child: Text(l10n.viewPlans),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               TextButton(
                 onPressed: () => Navigator.of(sheet).pop(),
                 child: Text(l10n.close),
@@ -219,93 +230,6 @@ class _GuestNotice extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _LessonTile extends StatelessWidget {
-  const _LessonTile({required this.lesson, required this.onTap});
-
-  final Lesson lesson;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final status = switch (lesson.status) {
-      LessonStatus.locked => l10n.statusLocked,
-      LessonStatus.notStarted => l10n.statusNotStarted,
-      LessonStatus.inProgress => l10n.statusInProgress,
-      LessonStatus.completed => l10n.statusCompleted,
-    };
-    final tier = switch (lesson.tier) {
-      'FREE' => l10n.tierFree,
-      'BASIC' => 'Basic',
-      'PRO' => 'Pro',
-      'PREMIER' => 'Premier',
-      final other => other,
-    };
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        0,
-        AppSpacing.xl,
-        AppSpacing.md,
-      ),
-      child: SurfaceBox(
-        padding: EdgeInsets.zero,
-        child: ListTile(
-          contentPadding: const EdgeInsets.all(AppSpacing.md),
-          leading: _Thumbnail(lesson),
-          title: Text(
-            lesson.title,
-            style: const TextStyle(fontWeight: FontWeight.w700),
-          ),
-          subtitle: Text([?lesson.categoryName, tier, status].join(' · ')),
-          trailing: const Icon(Icons.chevron_right, color: AppColors.blue),
-          onTap: onTap,
-        ),
-      ),
-    );
-  }
-}
-
-class _Thumbnail extends StatelessWidget {
-  const _Thumbnail(this.lesson);
-
-  final Lesson lesson;
-
-  @override
-  Widget build(BuildContext context) {
-    final icon = Container(
-      width: 56,
-      height: 56,
-      decoration: BoxDecoration(
-        color: AppColors.blueSurface,
-        borderRadius: BorderRadius.circular(AppRadius.control),
-      ),
-      child: Icon(switch (lesson.status) {
-        LessonStatus.locked => Icons.lock_outline,
-        LessonStatus.completed => Icons.check,
-        _ => Icons.play_arrow,
-      }, color: AppColors.blue),
-    );
-
-    final url = lesson.thumbnailUrl;
-    // A locked lesson keeps its lock icon.
-    if (!lesson.accessible || url == null || !url.startsWith('https://')) {
-      return icon;
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.control),
-      child: Image.network(
-        url,
-        width: 56,
-        height: 56,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => icon,
       ),
     );
   }

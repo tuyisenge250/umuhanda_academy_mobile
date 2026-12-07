@@ -28,7 +28,7 @@ class PendingOperations extends Table {
 }
 
 /// One exam the server authorised for this phone to take offline. The questions
-/// carry no answer key; the server grades when the answers are sent.
+/// carry their right answers for the chat exam; the server alone grades.
 class OfflineTickets extends Table {
   TextColumn get ticketId => text()();
   TextColumn get userId => text()();
@@ -60,6 +60,10 @@ class ExamDrafts extends Table {
   TextColumn get answersJson => text()();
   DateTimeColumn get updatedAt => dateTime()();
 
+  /// How the student chose to take it (an `ExamStyle` name). Also kept for an
+  /// offline exam, whose draft uses the ticket id.
+  TextColumn get style => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {attemptId};
 }
@@ -87,7 +91,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.onDevice() : super(driftDatabase(name: 'umuhanda'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    // 2: remember whether an open exam is a chat. Everything saved is kept.
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(examDrafts, examDrafts.style);
+    },
+  );
 }
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) {

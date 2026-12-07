@@ -105,7 +105,7 @@ void main() {
       );
       await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Send code'));
 
-      expect(find.textContaining('We sent a code to 0780000000'), findsOneWidget);
+      expect(find.textContaining('Code sent to 0780000000'), findsOneWidget);
       expect(app.backend.requestsTo('auth/password/forgot').single.data, {
         'phone_number': '0780000000',
       });
@@ -139,8 +139,8 @@ void main() {
 
     for (final (code, message) in [
       ('OTP_INVALID', 'That code is not right.'),
-      ('OTP_EXPIRED', 'That code has expired. Ask for a new one.'),
-      ('OTP_LOCKED', 'Too many wrong codes. Ask for a new one.'),
+      ('OTP_EXPIRED', 'Code expired. Get a new one.'),
+      ('OTP_LOCKED', 'Too many wrong codes. Get a new one.'),
     ]) {
       testWidgets('explains $code', (tester) async {
         final backend = FakeBackend();
@@ -242,7 +242,7 @@ void main() {
 
       await tester.tap(find.widgetWithText(TextButton, 'Remove').last);
       await settle(tester);
-      expect(find.text('Remove this phone? It will be logged out.'), findsOneWidget);
+      expect(find.text('Remove and log out this phone?'), findsOneWidget);
       expect(app.backend.requestsTo('v1/auth/devices/d2'), isEmpty);
 
       await tester.tap(find.widgetWithText(FilledButton, 'Remove'));
@@ -311,7 +311,7 @@ void main() {
       await _openFromAccount(tester, 'My plan and payments');
 
       expect(find.byKey(const Key('myPlanBuy')), findsOneWidget);
-      expect(find.textContaining('managed on our website'), findsNothing);
+      expect(find.textContaining('Manage plans on our website'), findsNothing);
     });
 
     testWidgets('in a sign-in-only build it sends students to the website', (
@@ -326,7 +326,7 @@ void main() {
 
       await _openFromAccount(tester, 'My plan and payments');
 
-      expect(find.textContaining('managed on our website'), findsOneWidget);
+      expect(find.textContaining('Manage plans on our website'), findsOneWidget);
       expect(find.byKey(const Key('myPlanBuy')), findsNothing);
     });
 

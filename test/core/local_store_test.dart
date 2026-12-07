@@ -29,6 +29,43 @@ void main() {
         ),
       ]);
 
+  test('updating the app adds the exam style and keeps what was saved', () async {
+    // The drafts table as the first version created it.
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) {
+          raw.execute(
+            'CREATE TABLE exam_drafts (attempt_id TEXT NOT NULL PRIMARY KEY, '
+            'user_id TEXT NOT NULL, answers_json TEXT NOT NULL, updated_at INTEGER NOT NULL)',
+          );
+          raw.execute("INSERT INTO exam_drafts VALUES ('a1', 'u1', '{\"q1\":\"o1\"}', 0)");
+          raw.userVersion = 1;
+        },
+      ),
+    );
+    addTearDown(old.close);
+    final store = LocalStore(old, now: () => now);
+
+    expect(await store.loadDraft('u1', 'a1'), {'q1': 'o1'});
+    expect(await store.draftStyle('u1', 'a1'), isNull);
+
+    await store.saveDraft('u1', 'a1', {'q1': 'o2'}, style: 'chat');
+    await store.saveDraft('u1', 'a1', {'q1': 'o3'});
+    expect(await store.draftStyle('u1', 'a1'), 'chat', reason: 'saving an answer keeps it');
+    expect(await store.loadDraft('u1', 'a1'), {'q1': 'o3'});
+  });
+
+  test('after 25 minutes a timed exam is no longer offered, but a chat is', () async {
+    await store.saveDraft('u1', 'chat-1', {}, style: 'chat');
+    now = now.add(const Duration(minutes: 1));
+    await store.saveDraft('u1', 'timed-1', {}, style: 'atEnd');
+    expect(await store.openOnlineDraft('u1'), 'timed-1');
+
+    now = now.add(const Duration(days: 2));
+    expect(await store.openOnlineDraft('u1'), 'chat-1');
+    expect(await store.openOnlineDraft('u2'), isNull);
+  });
+
   group('finishing an offline exam', () {
     test('saves the answers and queues them in one step', () async {
       await giveTicket('u1', 't1');

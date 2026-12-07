@@ -1308,12 +1308,22 @@ class $ExamDraftsTable extends ExamDrafts
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _styleMeta = const VerificationMeta('style');
+  @override
+  late final GeneratedColumn<String> style = GeneratedColumn<String>(
+    'style',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     attemptId,
     userId,
     answersJson,
     updatedAt,
+    style,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1362,6 +1372,12 @@ class $ExamDraftsTable extends ExamDrafts
     } else if (isInserting) {
       context.missing(_updatedAtMeta);
     }
+    if (data.containsKey('style')) {
+      context.handle(
+        _styleMeta,
+        style.isAcceptableOrUnknown(data['style']!, _styleMeta),
+      );
+    }
     return context;
   }
 
@@ -1387,6 +1403,10 @@ class $ExamDraftsTable extends ExamDrafts
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
       )!,
+      style: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}style'],
+      ),
     );
   }
 
@@ -1401,11 +1421,16 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
   final String userId;
   final String answersJson;
   final DateTime updatedAt;
+
+  /// How the student chose to take it (an `ExamStyle` name). Also kept for an
+  /// offline exam, whose draft uses the ticket id.
+  final String? style;
   const ExamDraft({
     required this.attemptId,
     required this.userId,
     required this.answersJson,
     required this.updatedAt,
+    this.style,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1414,6 +1439,9 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
     map['user_id'] = Variable<String>(userId);
     map['answers_json'] = Variable<String>(answersJson);
     map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || style != null) {
+      map['style'] = Variable<String>(style);
+    }
     return map;
   }
 
@@ -1423,6 +1451,9 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
       userId: Value(userId),
       answersJson: Value(answersJson),
       updatedAt: Value(updatedAt),
+      style: style == null && nullToAbsent
+          ? const Value.absent()
+          : Value(style),
     );
   }
 
@@ -1436,6 +1467,7 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
       userId: serializer.fromJson<String>(json['userId']),
       answersJson: serializer.fromJson<String>(json['answersJson']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      style: serializer.fromJson<String?>(json['style']),
     );
   }
   @override
@@ -1446,6 +1478,7 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
       'userId': serializer.toJson<String>(userId),
       'answersJson': serializer.toJson<String>(answersJson),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'style': serializer.toJson<String?>(style),
     };
   }
 
@@ -1454,11 +1487,13 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
     String? userId,
     String? answersJson,
     DateTime? updatedAt,
+    Value<String?> style = const Value.absent(),
   }) => ExamDraft(
     attemptId: attemptId ?? this.attemptId,
     userId: userId ?? this.userId,
     answersJson: answersJson ?? this.answersJson,
     updatedAt: updatedAt ?? this.updatedAt,
+    style: style.present ? style.value : this.style,
   );
   ExamDraft copyWithCompanion(ExamDraftsCompanion data) {
     return ExamDraft(
@@ -1468,6 +1503,7 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
           ? data.answersJson.value
           : this.answersJson,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      style: data.style.present ? data.style.value : this.style,
     );
   }
 
@@ -1477,13 +1513,15 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
           ..write('attemptId: $attemptId, ')
           ..write('userId: $userId, ')
           ..write('answersJson: $answersJson, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('style: $style')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(attemptId, userId, answersJson, updatedAt);
+  int get hashCode =>
+      Object.hash(attemptId, userId, answersJson, updatedAt, style);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1491,7 +1529,8 @@ class ExamDraft extends DataClass implements Insertable<ExamDraft> {
           other.attemptId == this.attemptId &&
           other.userId == this.userId &&
           other.answersJson == this.answersJson &&
-          other.updatedAt == this.updatedAt);
+          other.updatedAt == this.updatedAt &&
+          other.style == this.style);
 }
 
 class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
@@ -1499,12 +1538,14 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
   final Value<String> userId;
   final Value<String> answersJson;
   final Value<DateTime> updatedAt;
+  final Value<String?> style;
   final Value<int> rowid;
   const ExamDraftsCompanion({
     this.attemptId = const Value.absent(),
     this.userId = const Value.absent(),
     this.answersJson = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.style = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ExamDraftsCompanion.insert({
@@ -1512,6 +1553,7 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
     required String userId,
     required String answersJson,
     required DateTime updatedAt,
+    this.style = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : attemptId = Value(attemptId),
        userId = Value(userId),
@@ -1522,6 +1564,7 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
     Expression<String>? userId,
     Expression<String>? answersJson,
     Expression<DateTime>? updatedAt,
+    Expression<String>? style,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1529,6 +1572,7 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
       if (userId != null) 'user_id': userId,
       if (answersJson != null) 'answers_json': answersJson,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (style != null) 'style': style,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1538,6 +1582,7 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
     Value<String>? userId,
     Value<String>? answersJson,
     Value<DateTime>? updatedAt,
+    Value<String?>? style,
     Value<int>? rowid,
   }) {
     return ExamDraftsCompanion(
@@ -1545,6 +1590,7 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
       userId: userId ?? this.userId,
       answersJson: answersJson ?? this.answersJson,
       updatedAt: updatedAt ?? this.updatedAt,
+      style: style ?? this.style,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1564,6 +1610,9 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (style.present) {
+      map['style'] = Variable<String>(style.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1577,6 +1626,7 @@ class ExamDraftsCompanion extends UpdateCompanion<ExamDraft> {
           ..write('userId: $userId, ')
           ..write('answersJson: $answersJson, ')
           ..write('updatedAt: $updatedAt, ')
+          ..write('style: $style, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2646,6 +2696,7 @@ typedef $$ExamDraftsTableCreateCompanionBuilder =
       required String userId,
       required String answersJson,
       required DateTime updatedAt,
+      Value<String?> style,
       Value<int> rowid,
     });
 typedef $$ExamDraftsTableUpdateCompanionBuilder =
@@ -2654,6 +2705,7 @@ typedef $$ExamDraftsTableUpdateCompanionBuilder =
       Value<String> userId,
       Value<String> answersJson,
       Value<DateTime> updatedAt,
+      Value<String?> style,
       Value<int> rowid,
     });
 
@@ -2683,6 +2735,11 @@ class $$ExamDraftsTableFilterComposer
 
   ColumnFilters<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get style => $composableBuilder(
+    column: $table.style,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2715,6 +2772,11 @@ class $$ExamDraftsTableOrderingComposer
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get style => $composableBuilder(
+    column: $table.style,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$ExamDraftsTableAnnotationComposer
@@ -2739,6 +2801,9 @@ class $$ExamDraftsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get style =>
+      $composableBuilder(column: $table.style, builder: (column) => column);
 }
 
 class $$ExamDraftsTableTableManager
@@ -2776,12 +2841,14 @@ class $$ExamDraftsTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<String> answersJson = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
+                Value<String?> style = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamDraftsCompanion(
                 attemptId: attemptId,
                 userId: userId,
                 answersJson: answersJson,
                 updatedAt: updatedAt,
+                style: style,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2790,12 +2857,14 @@ class $$ExamDraftsTableTableManager
                 required String userId,
                 required String answersJson,
                 required DateTime updatedAt,
+                Value<String?> style = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ExamDraftsCompanion.insert(
                 attemptId: attemptId,
                 userId: userId,
                 answersJson: answersJson,
                 updatedAt: updatedAt,
+                style: style,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

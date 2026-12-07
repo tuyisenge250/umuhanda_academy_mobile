@@ -42,8 +42,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get welcomeBack => 'Murakaza neza';
 
   @override
-  String get signInHint =>
-      'Injira ukoresheje nimero ya telefoni iri kuri konti yawe.';
+  String get signInHint => 'Koresha nimero ya konti yawe.';
 
   @override
   String get phoneLabel => 'Inomero ya telefoni';
@@ -52,14 +51,13 @@ class AppLocalizationsRw extends AppLocalizations {
   String get phoneRequired => 'Injiza inomero ya telefoni.';
 
   @override
-  String get phoneInvalid =>
-      'Andika imibare 10 itangira na 073, 078 cyangwa 079.';
+  String get phoneInvalid => 'Imibare 10: 073, 078 cyangwa 079.';
 
   @override
   String get passwordLabel => 'Ijambo ry\'ibanga';
 
   @override
-  String get passwordHint => 'Iryo twakohereje muri SMS, cyangwa iryo wahisemo';
+  String get passwordHint => 'Iryo muri SMS, cyangwa iryawe';
 
   @override
   String get passwordRequired => 'Injiza ijambo ryibanga.';
@@ -72,7 +70,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get passwordBySms =>
-      'Nyuma yo kwishyura, tukoherereza ijambo ry\'ibanga kuri SMS.';
+      'Ijambo ry\'ibanga riza kuri SMS nyuma yo kwishyura.';
 
   @override
   String forgotPassword(String phone) {
@@ -92,21 +90,19 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ijambo ry\'ibanga si ryo. Ongera ugerageze.';
 
   @override
-  String get errorTooManyAttempts =>
-      'Wagerageje kenshi. Tegereza umunota, wongere ugerageze.';
+  String get errorTooManyAttempts => 'Wagerageje kenshi. Tegereza umunota.';
 
   @override
-  String get errorOffline => 'Reba ko ufite interineti, wongere ugerageze.';
+  String get errorOffline => 'Reba interineti yawe.';
 
   @override
-  String get errorServer => 'Seriveri yagize ikibazo. Ongera ugerageze nyuma.';
+  String get errorServer => 'Seriveri ifite ikibazo. Gerageza nyuma.';
 
   @override
   String get errorGeneric => 'Habaye ikibazo. Ongera ugerageze.';
 
   @override
-  String get errorDeviceClock =>
-      'Reba itariki n\'isaha bya telefoni yawe, wongere ugerageze.';
+  String get errorDeviceClock => 'Reba itariki n\'isaha bya telefoni.';
 
   @override
   String get tryAgain => 'Ongera ugerageze';
@@ -179,8 +175,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get noExamsTitle => 'Nta bizamini urakora';
 
   @override
-  String get noExamsMessage =>
-      'Ibisubizo byawe bizagaragara hano umaze gukora ikizamini cya mbere.';
+  String get noExamsMessage => 'Nta bisubizo birahari.';
 
   @override
   String get passed => 'Watsinze';
@@ -209,9 +204,6 @@ class AppLocalizationsRw extends AppLocalizations {
   String get statusNotStarted => 'Ntiriratangira';
 
   @override
-  String get statusInProgress => 'Uracyaryiga';
-
-  @override
   String get statusCompleted => 'Ryarangiye';
 
   @override
@@ -221,12 +213,10 @@ class AppLocalizationsRw extends AppLocalizations {
   String get lockedTitle => 'Iri somo rirafunze';
 
   @override
-  String get lockedMessage =>
-      'Gahunda yawe ntiyemerera iri somo, cyangwa yarangiye.';
+  String get lockedMessage => 'Ntiri muri gahunda yawe, cyangwa yarangiye.';
 
   @override
-  String get lockedGuestMessage =>
-      'Injira urebe niba gahunda yawe yemerera iri somo.';
+  String get lockedGuestMessage => 'Injira urebe gahunda yawe.';
 
   @override
   String get playerComingTitle => 'Kureba isomo ntibiraboneka';
@@ -239,8 +229,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get heroTitle => 'Itegure gukora ikizamini cya provisoire.';
 
   @override
-  String get heroDesc =>
-      'Itoze ibibazo 20 mu minota 20 kandi wige amategeko y\'umuhanda.';
+  String get heroDesc => 'Ibibazo 20, iminota 20. Wige amategeko y\'umuhanda.';
 
   @override
   String get faqTitle => 'Ibibazo';
@@ -325,21 +314,20 @@ class AppLocalizationsRw extends AppLocalizations {
   String get payPhoneLabel => 'Nimero ya MTN uzishyuriraho';
 
   @override
-  String get payPhoneInvalid =>
-      'Andika nimero ya MTN: imibare 10 itangira na 078 cyangwa 079.';
+  String get payPhoneInvalid => 'MTN: imibare 10, 078 cyangwa 079.';
 
   @override
   String get momoNameLabel => 'Amazina ari kuri konti yawe ya MoMo';
 
   @override
-  String get momoNameRequired => 'Andika amazina ari kuri konti yawe ya MoMo.';
+  String get momoNameRequired => 'Andika amazina ya MoMo.';
 
   @override
   String get payingForAccount => 'Urishyurira konti yawe';
 
   @override
   String mtnRequired(String phone) {
-    return 'MoMo isaba nimero ya MTN (078 cyangwa 079), ariko konti yawe ikoresha indi. Hamagara $phone.';
+    return 'MoMo isaba 078 cyangwa 079. Hamagara $phone.';
   }
 
   @override
@@ -354,8 +342,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get openDialer => 'Fungura aho bahamagarira';
 
   @override
-  String get dialerFailed =>
-      'Ntibyakunze gufungura. Koporora kode uyikande wowe ubwawe.';
+  String get dialerFailed => 'Ntibyafungutse. Koporora kode.';
 
   @override
   String get copyCode => 'Koporora kode';
@@ -380,7 +367,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String notReceived(String phone) {
-    return 'Nta bwishyu turabona. Tegereza amasegonda 30 wongere urebe. Niba amafaranga yavuyeho, hamagara $phone.';
+    return 'Ntiturabibona. Ongera urebe nyuma y\'amasegonda 30. Amafaranga yavuyeho? Hamagara $phone.';
   }
 
   @override
@@ -416,16 +403,13 @@ class AppLocalizationsRw extends AppLocalizations {
   String get examPassMark => 'Ngo utsinde';
 
   @override
-  String get examRuleOneAnswer =>
-      'Buri kibazo gifite igisubizo kimwe cy\'ukuri.';
+  String get examRuleOneAnswer => 'Buri kibazo: igisubizo kimwe cy\'ukuri';
 
   @override
-  String get examRuleChange =>
-      'Ushobora guhindura ibisubizo mbere yo kohereza.';
+  String get examRuleChange => 'Hindura ibisubizo mbere yo kohereza';
 
   @override
-  String get examRuleSubmit =>
-      'Iyo umaze kohereza, ntushobora guhindura ibisubizo.';
+  String get examRuleSubmit => 'Nta guhindura nyuma yo kohereza';
 
   @override
   String get examInAppSoon =>
@@ -450,22 +434,19 @@ class AppLocalizationsRw extends AppLocalizations {
       'Nimero cyangwa ijambo ry\'ibanga si byo.';
 
   @override
-  String get errorAccountDisabled => 'Iyi konti ntikora. Hamagara ubufasha.';
+  String get errorAccountDisabled => 'Konti ntikora. Hamagara ubufasha.';
 
   @override
-  String get errorDeviceBlocked =>
-      'Iyi telefone yarafunzwe. Hamagara ubufasha.';
+  String get errorDeviceBlocked => 'Telefone yarafunzwe. Hamagara ubufasha.';
 
   @override
-  String get errorPurchasesNotAvailable =>
-      'Kugura muri porogaramu ntibirashoboka. Gahunda zicungirwa kuri website.';
+  String get errorPurchasesNotAvailable => 'Gura gahunda kuri website.';
 
   @override
   String get deviceLimitTitle => 'Telefone ni nyinshi';
 
   @override
-  String get deviceLimitBody =>
-      'Konti yawe yinjiye kuri telefone nyinshi zishoboka. Hitamo imwe uvanaho, hanyuma winjire kuri iyi.';
+  String get deviceLimitBody => 'Telefone ni nyinshi. Vanaho imwe winjire.';
 
   @override
   String get deviceRemoveAndLogIn => 'Vanaho wiyinjirize';
@@ -485,15 +466,14 @@ class AppLocalizationsRw extends AppLocalizations {
   String get recoverTitle => 'Hindura ijambo ry\'ibanga';
 
   @override
-  String get recoverIntro =>
-      'Andika nimero yawe. Tuzakohereza kode y\'imibare 6 kuri SMS.';
+  String get recoverIntro => 'Tuzakohereza kode y\'imibare 6 kuri SMS.';
 
   @override
   String get recoverSend => 'Ohereza kode';
 
   @override
   String recoverCodeSent(String phone) {
-    return 'Twohereje kode kuri $phone. Ikora rimwe gusa kandi imara iminota 10.';
+    return 'Kode yoherejwe kuri $phone. Imara iminota 10.';
   }
 
   @override
@@ -509,8 +489,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get recoverSave => 'Bika ijambo ry\'ibanga';
 
   @override
-  String get recoverDone =>
-      'Ijambo ry\'ibanga ryabitswe. Injira ukoresheje irishya.';
+  String get recoverDone => 'Ijambo ry\'ibanga ryabitswe. Injira.';
 
   @override
   String get recoverBackToLogin => 'Subira ku kwinjira';
@@ -519,7 +498,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get errorCodeInvalid => 'Iyo kode si yo.';
 
   @override
-  String get errorCodeExpired => 'Iyo kode yararangiye. Saba indi.';
+  String get errorCodeExpired => 'Kode yararangiye. Saba indi.';
 
   @override
   String get errorCodeLocked => 'Wagerageje kenshi. Saba indi kode.';
@@ -528,7 +507,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get errorWeakPassword => 'Koresha nibura inyuguti 8.';
 
   @override
-  String get errorWaitMoment => 'Tegereza akanya mbere yo kongera gusaba.';
+  String get errorWaitMoment => 'Tegereza akanya.';
 
   @override
   String get codeRequired => 'Andika kode y\'imibare 6.';
@@ -537,8 +516,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get devicesTitle => 'Telefone zanjye';
 
   @override
-  String get devicesIntro =>
-      'Izi telefone zinjiye muri konti yawe. Vanaho izo udakoresha cyangwa utazi.';
+  String get devicesIntro => 'Vanaho telefone udakoresha.';
 
   @override
   String get deviceThisPhone => 'Iyi telefone';
@@ -547,7 +525,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get deviceRemove => 'Vanaho';
 
   @override
-  String get deviceRemoveConfirm => 'Vanaho iyi telefone? Izasohoka.';
+  String get deviceRemoveConfirm => 'Vanaho iyi telefone, isohoke?';
 
   @override
   String get devicesEmpty => 'Nta telefone ibonetse.';
@@ -590,8 +568,7 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get manageOnWebsite =>
-      'Gahunda n\'ubwishyu bicungirwa kuri website. Gahunda yawe igaragara hano nyuma yo kwishyura.';
+  String get manageOnWebsite => 'Gahunda zicungirwa kuri website.';
 
   @override
   String get notificationsTitle => 'Amatangazo';
@@ -632,8 +609,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get updateRequiredTitle => 'Vugurura porogaramu';
 
   @override
-  String get updateRequiredBody =>
-      'Iyi verisiyo ntigikoreshwa. Vugurura Umuhanda Academy kuri Google Play ukomeze.';
+  String get updateRequiredBody => 'Vugurura porogaramu kuri Google Play.';
 
   @override
   String get navMyPlan => 'Gahunda yanjye n\'ubwishyu';
@@ -653,21 +629,19 @@ class AppLocalizationsRw extends AppLocalizations {
   String get noExamAttempts => 'Nta bizamini ufite.';
 
   @override
-  String get examHubIntro =>
-      'Ibibazo 20, iminota 20. Ugomba gusubiza neza 12 kugira ngo utsinde.';
+  String get examHubIntro => 'Ibibazo 20. Gutsinda: 12.';
 
   @override
   String get examStart => 'Tangira ikizamini';
 
   @override
-  String get examStartNeedsAttempts =>
-      'Nta bigeragezo bisigaye. Gahunda zicungirwa kuri website.';
+  String get examStartNeedsAttempts => 'Nta bigeragezo bisigaye. Reba gahunda.';
 
   @override
   String get examStartNeedsSignIn => 'Injira kugira ngo ukore ikizamini.';
 
   @override
-  String get examStartNeedsInternet => 'Gutangira ikizamini bisaba interineti.';
+  String get examStartNeedsInternet => 'Bisaba interineti.';
 
   @override
   String get examResume => 'Komeza ikizamini cyawe';
@@ -679,8 +653,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get examHistoryEmpty => 'Nta kizamini urakora.';
 
   @override
-  String get examAttemptsNote =>
-      'Gutangira ikizamini bikoresha igeragezo rimwe.';
+  String get examAttemptsNote => 'Bikoresha igeragezo rimwe.';
 
   @override
   String examQuestionOf(int n, int total) {
@@ -706,7 +679,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String examSubmitBody(int answered, int total) {
-    return 'Wasubije $answered kuri $total. Ntushobora kubihindura nyuma.';
+    return 'Wasubije $answered kuri $total. Ntibihinduka.';
   }
 
   @override
@@ -728,18 +701,17 @@ class AppLocalizationsRw extends AppLocalizations {
   String get examLeaveTitle => 'Uva mu kizamini?';
 
   @override
-  String get examLeaveBody =>
-      'Ibisubizo byawe bibitswe kuri iyi telefone kandi igihe kirakomeza. Ushobora gusubira mu kizamini ukoresheje urupapuro rw\'Ibizamini.';
+  String get examLeaveBody => 'Byabitswe. Igihe kirakomeza.';
 
   @override
   String get examLeave => 'Va';
 
   @override
   String get errorExamAccessDenied =>
-      'Nta bigeragezo bisigaye cyangwa igihe cyawe cyarangiye.';
+      'Nta bigeragezo, cyangwa igihe cyarangiye.';
 
   @override
-  String get errorExamExpired => 'Igihe cy\'iki kizamini cyarangiye.';
+  String get errorExamExpired => 'Igihe cyarangiye.';
 
   @override
   String get errorExamClosed => 'Iki kizamini cyararangiye.';
@@ -783,31 +755,85 @@ class AppLocalizationsRw extends AppLocalizations {
   String get explanationTitle => 'Ibisobanuro';
 
   @override
-  String get explanationWarning =>
-      'Nuhitamo igisubizo urabona ibisobanuro, ntushobora kongera kugihindura.';
+  String get styleTitle => 'Hitamo';
 
   @override
-  String get explanationFinal => 'Igisubizo cyawe ntigishobora guhinduka.';
+  String get styleChat => 'Ikiganiro';
 
   @override
-  String get explanationShow => 'Reba ibisobanuro';
+  String get styleChatHint => 'Nta gihe ntarengwa. Ibisubizo ako kanya.';
 
   @override
-  String get explanationLoading => 'Turimo gushaka ibisobanuro';
+  String get styleChatUnavailable => 'Ntibikunda kuri iki kizamini.';
 
   @override
-  String get offlineBanner =>
-      'Nta interineti ufite. Amasomo wabitse n\'ibizamini byo hanze y\'interineti biracyakora.';
+  String get styleAtEnd => 'Ikizamini';
+
+  @override
+  String get styleAtEndHint => 'Iminota 20. Ibisubizo nyuma.';
+
+  @override
+  String get chatCorrect => 'Ni byo';
+
+  @override
+  String get chatWrong => 'Si byo';
+
+  @override
+  String chatRightAnswer(String answer) {
+    return 'Igisubizo cy\'ukuri: $answer';
+  }
+
+  @override
+  String get chatChecking => 'Turimo kugenzura igisubizo cyawe';
+
+  @override
+  String get chatLeaveBody => 'Byabitswe. Komeza nyuma.';
+
+  @override
+  String get ruleTimed => 'Ibibazo 20, iminota 20';
+
+  @override
+  String get ruleUntimed => 'Ibibazo 20, nta gihe ntarengwa';
+
+  @override
+  String get rulePass => 'Gutsinda: 12 kuri 20';
+
+  @override
+  String get ruleChecked => 'Buri gisubizo gikosorwa ako kanya';
+
+  @override
+  String get ruleFinal => 'Nta guhindura nyuma yo gusubiza';
+
+  @override
+  String get ruleInternet => 'Gumana interineti.';
+
+  @override
+  String get rulesStart => 'Tangira';
+
+  @override
+  String get rulesNotReady => 'Sinditeguye';
+
+  @override
+  String get chatTryAgain => 'Kanda wongere ugerageze.';
+
+  @override
+  String get explanationMore => 'Reba byinshi';
+
+  @override
+  String get explanationLess => 'Hisha';
+
+  @override
+  String get offlineBanner => 'Nta interineti. Ibyabitswe birakora.';
 
   @override
   String get offlineSectionTitle => 'Ibizamini nta interineti';
 
   @override
   String get offlineSectionIntro =>
-      'Tegura ibizamini ubu, ubikore nyuma nta interineti. Bihita bikoresha ibigeragezo byawe.';
+      'Bika ubu, ukore nyuma. Bihita bikoresha ibigeragezo.';
 
   @override
-  String get offlinePrepare => 'Tegura ibizamini byo hanze y\'interineti';
+  String get offlinePrepare => 'Bika ibizamini';
 
   @override
   String get offlinePreparing => 'Biri gutegurwa…';
@@ -823,11 +849,10 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get offlineTake => 'Kora ikizamini nta interineti';
+  String get offlineTake => 'Kora nta interineti';
 
   @override
-  String get offlineSaved =>
-      'Cyabitswe. Igisubizo cyawe kizagaragara usubiye kuri interineti.';
+  String get offlineSaved => 'Cyabitswe. Amanota uzayabona kuri interineti.';
 
   @override
   String get offlineNoneReady => 'Nta bizamini byiteguye.';
@@ -840,8 +865,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ibizamini byo hanze y\'interineti bisaba ko winjiye kuri iyi telefone.';
 
   @override
-  String get errorPackAlreadyIssued =>
-      'Ufite ibizamini bitarakorwa. Bikore mbere.';
+  String get errorPackAlreadyIssued => 'Banza ukore ibizamini wabitse.';
 
   @override
   String syncWaiting(int count) {
@@ -859,7 +883,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String syncRejectedExam(String reason) {
-    return 'Ikizamini cyo hanze y\'interineti ntikiremewe: $reason';
+    return 'Ikizamini nticyemewe: $reason';
   }
 
   @override
@@ -876,18 +900,20 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String syncLogoutWarning(int count) {
-    return 'Ibizamini $count byo hanze y\'interineti ntibiroherezwa. Injira kuri iyi telefone nyuma ubyohereze.';
+    return 'Ibizamini $count ntibiroherezwa. Uzongere winjire.';
   }
 
   @override
-  String get lessonVideoNeedsInternet =>
-      'Amashusho akenera interineti. Dosiye wabitse zirakora.';
+  String get lessonVideoNeedsInternet => 'Amashusho akenera interineti.';
+
+  @override
+  String get lessonWatchToEnd => 'Reba kugeza ku musozo.';
+
+  @override
+  String get lessonFinishPrevious => 'Banza urangize iryaribanjirije.';
 
   @override
   String get lessonWatchedLabel => 'Wayarebye';
-
-  @override
-  String get lessonMarkWatched => 'Siga nk\'ayarebwe';
 
   @override
   String get lessonVideoUnavailable => 'Iri somo nta shusho rifite.';
@@ -914,8 +940,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get fileDownloading => 'Biri kubikwa…';
 
   @override
-  String get fileNeedsInternet =>
-      'Ihuze na interineti kugira ngo ubike iyi dosiye.';
+  String get fileNeedsInternet => 'Kubika bisaba interineti.';
 
   @override
   String fileSizeKb(String kb) {
@@ -923,22 +948,20 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get errorFileOpen =>
-      'Nta porogaramu kuri iyi telefone ishobora gufungura iyi dosiye.';
+  String get errorFileOpen => 'Nta porogaramu iyifungura.';
 
   @override
   String get lessonOpen => 'Fungura isomo';
 
   @override
   String get paidHasPassword =>
-      'Twohereje ijambo ry\'ibanga rishya kuri telefoni yawe muri SMS. Rikoreshe winjire urebe uburenganzira bwawe.';
+      'Ijambo ry\'ibanga rishya ryoherejwe kuri SMS. Injira.';
 
   @override
   String paidPasswordSent(String phone) {
-    return 'Twohereje ijambo ry\'ibanga kuri $phone muri SMS. Rikoreshe igihe uzongera kwinjira.';
+    return 'Ijambo ry\'ibanga ryoherejwe kuri $phone.';
   }
 
   @override
-  String get errorNotAvailableYet =>
-      'Iyi serivisi ntirashyirwa kuri seriveri. Ongera ugerageze nyuma.';
+  String get errorNotAvailableYet => 'Ntiboneka ubu. Gerageza nyuma.';
 }

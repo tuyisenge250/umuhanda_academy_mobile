@@ -59,8 +59,47 @@ Future<void> _systemBack(WidgetTester tester) async {
   await settle(tester);
 }
 
-Future<void> _startExam(WidgetTester tester) async {
+/// Picks how to take the exam, then accepts its conditions.
+Future<void> _choose(WidgetTester tester, String style) async {
+  await tester.tap(find.byKey(Key('style-$style')));
+  await settle(tester);
+  await tester.tap(find.byKey(const Key('rulesStart')));
+  await settle(tester);
+}
+
+/// Starts an exam, taken 'atEnd' or as a 'chat'.
+Future<void> _startExam(WidgetTester tester, {String style = 'atEnd'}) async {
   await scrollAndTap(tester, find.byKey(const Key('examStart')));
+  await _choose(tester, style);
+}
+
+/// Opens a saved exam. One already begun is not asked about again.
+Future<void> _openSaved(WidgetTester tester, {String style = 'atEnd'}) async {
+  await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+  if (find.byKey(Key('style-$style')).evaluate().isNotEmpty) {
+    await _choose(tester, style);
+  }
+}
+
+/// Answers in a chat, where the options may be below the edge of the screen.
+Future<void> _pick(WidgetTester tester, String option) async {
+  final finder = find.byKey(Key('option-$option'));
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await settle(tester);
+}
+
+Future<void> _chatNext(WidgetTester tester) async {
+  await tester.ensureVisible(find.byKey(const Key('examNext')));
+  await tester.pumpAndSettle();
+  await _next(tester);
+}
+
+Future<void> _leaveExam(WidgetTester tester) async {
+  await _systemBack(tester);
+  await tester.tap(find.widgetWithText(TextButton, 'Leave'));
+  await settle(tester);
 }
 
 Future<void> _answer(WidgetTester tester, String option) async {
@@ -90,94 +129,285 @@ Future<void> _finishAndSubmit(WidgetTester tester) async {
 }
 
 void main() {
-  group('answer explanations', () {
-    Finder radio(String id) => find.byKey(Key('option-$id'));
+  const reveal = 'v1/examinations/attempts/a1/reveal';
+  const submit = 'v1/examinations/attempts/a1/submit';
 
-    Future<TestApp> startWith(WidgetTester tester, Set<String> described) async {
-      final backend = FakeBackend()..described = described;
-      final app = await _signedIn(tester, backend: backend);
+  group('choosing how to take it', () {
+    testWidgets('both ways are offered, and closing the choice spends nothing', (tester) async {
+      final app = await _signedIn(tester);
       await _openExams(tester);
-      await _startExam(tester);
+      await scrollAndTap(tester, find.byKey(const Key('examStart')));
+
+      expect(find.text('20 minutes. Answers at the end.'), findsOneWidget);
+      expect(find.text('No time limit. Instant answers.'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('style-atEnd'))).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('style-chat'))).dy),
+        reason: 'the chat is the second option',
+      );
+
+      await _systemBack(tester);
+
+      expect(find.text('Chat'), findsNothing);
+      expect(app.backend.requestsTo('v1/examinations/attempts'), isEmpty);
+      expect(app.backend.attemptsStarted, 0);
+    });
+  });
+
+  group('exam conditions', () {
+    Future<TestApp> chooseOnline(WidgetTester tester, String style) async {
+      final app = await _signedIn(tester);
+      await _openExams(tester);
+      await scrollAndTap(tester, find.byKey(const Key('examStart')));
+      await tester.tap(find.byKey(Key('style-$style')));
+      await settle(tester);
       return app;
     }
 
-    testWidgets('a plan without them: nothing about them, and the answer can change', (tester) async {
-      final app = await startWith(tester, {});
+    testWidgets('are listed before an exam, as on the website', (tester) async {
+      final app = await chooseOnline(tester, 'atEnd');
+
+      expect(find.text('Ready for the exam?'), findsOneWidget);
+      for (final rule in [
+        '1. 20 questions, 20 minutes',
+        '2. Pass: 12 of 20',
+        '3. One correct answer each',
+        '4. Change answers before submitting',
+        '5. No changes after submitting',
+        'Keep your internet on.',
+      ]) {
+        expect(find.text(rule), findsOneWidget, reason: rule);
+      }
+      expect(app.backend.attemptsStarted, 0, reason: 'nothing is spent before Start');
+    });
+
+    testWidgets('a chat has its own', (tester) async {
+      await chooseOnline(tester, 'chat');
+
+      expect(find.text('1. 20 questions, no time limit'), findsOneWidget);
+      expect(find.text('4. Each answer is checked at once'), findsOneWidget);
+      expect(find.text('5. No changes after answering'), findsOneWidget);
+    });
+
+    testWidgets('"Not ready" starts nothing', (tester) async {
+      final app = await chooseOnline(tester, 'atEnd');
+
+      await tester.tap(find.byKey(const Key('rulesNotReady')));
+      await settle(tester);
+
+      expect(find.byKey(const Key('examStart')), findsOneWidget);
+      expect(app.backend.requestsTo('v1/examinations/attempts'), isEmpty);
+    });
+
+    testWidgets('for a saved exam: no internet needed, and "Not ready" keeps the clock stopped', (tester) async {
+      final app = await _signedIn(tester);
+      await _openExams(tester);
+      await scrollAndTap(tester, find.byKey(const Key('offlinePrepare')));
+      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await tester.tap(find.byKey(const Key('style-atEnd')));
+      await settle(tester);
+      expect(find.text('Keep your internet on.'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('rulesNotReady')));
+      await settle(tester);
+
+      expect((await app.store.ticket('u1', 'ticket-1-1'))!.startedAt, isNull);
+    });
+  });
+
+  group('chat exam', () {
+    Future<TestApp> startChat(WidgetTester tester, {Set<String> described = const {}}) async {
+      final backend = FakeBackend()..described = described;
+      final app = await _signedIn(tester, backend: backend);
+      await _openExams(tester);
+      await _startExam(tester, style: 'chat');
+      return app;
+    }
+
+    testWidgets('it has no clock, nothing ends it, and it can be resumed much later', (tester) async {
+      var clock = DateTime.utc(2026, 12, 1, 10);
+      final app = await _signedIn(tester, now: () => clock);
+      await _openExams(tester);
+      await _startExam(tester, style: 'chat');
+
+      expect(app.backend.requestsTo('v1/examinations/attempts').single.data, {'untimed': true});
+      expect(find.textContaining(RegExp(r'^\d\d:\d\d$')), findsNothing);
+
+      clock = clock.add(const Duration(hours: 3));
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      expect(find.text('Question 1 of 3'), findsOneWidget);
+      expect(app.backend.requestsTo(submit), isEmpty);
+
+      await _systemBack(tester);
+      expect(find.text('Saved. Continue later.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Leave'));
+      await settle(tester);
+
+      // Opened again from a fresh page, hours later.
+      await openTab(tester, 'Account');
+      await _openExams(tester);
+      await scrollAndTap(tester, find.byKey(const Key('examResume')));
+      expect(find.byKey(const Key('chatEnd')), findsOneWidget);
+      expect(find.textContaining(RegExp(r'^\d\d:\d\d$')), findsNothing);
+
+      await _pick(tester, 'o1a');
+      await tester.tap(find.byKey(const Key('chatEnd')));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
+      await settle(tester);
+      expect(app.backend.requestsTo(submit).single.data, {'answers': {'q1': 'o1a'}});
+    });
+
+    testWidgets('one question at a time, and the right answer comes straight back', (tester) async {
+      final app = await startChat(tester);
+      expect(find.text('Question 1 of 3'), findsOneWidget);
+      expect(find.byKey(const Key('examNext')), findsNothing);
+      expect(app.backend.requestsTo(reveal), isEmpty);
+
+      await _pick(tester, 'o1b');
+
+      expect(app.backend.requestsTo(reveal).single.data, {'questionId': 'q1', 'optionId': 'o1b'});
+      expect(find.text('Answer 1b'), findsOneWidget, reason: 'the student\'s own message');
+      expect(find.text('Not correct'), findsOneWidget);
+      expect(find.text('The right answer: Answer 1a'), findsOneWidget);
+      expect(find.text('Explanation'), findsNothing, reason: 'this question has none');
+      expect(find.byKey(const Key('option-o1a')), findsNothing, reason: 'the answer is final');
+
+      await _chatNext(tester);
+      expect(find.text('Question 2 of 3'), findsOneWidget);
+      expect(find.text('Not correct'), findsOneWidget, reason: 'the chat keeps what was said');
+
+      await _pick(tester, 'o2a');
+      expect(find.text('Correct'), findsOneWidget);
+      expect(find.textContaining('The right answer'), findsOneWidget, reason: 'only for the wrong one');
+    });
+
+    testWidgets('the explanation is short at first, and stays open as the chat goes on', (tester) async {
+      final app = await startChat(tester, described: {'q1'});
+      app.backend.overrides[reveal] = () => success({
+        'questionId': 'q1',
+        'selectedOptionId': 'o1a',
+        'correctOptionId': 'o1a',
+        'isCorrect': true,
+        'description': '✅ Answer: A driver.\n📘 The long article text.\n💡 Remember: a short tip.',
+      });
+
+      await _pick(tester, 'o1a');
+
+      expect(find.text('Answer: A driver.\nRemember: a short tip.'), findsOneWidget, reason: 'no emoji');
+      expect(find.textContaining('long article'), findsNothing);
+
+      await tester.ensureVisible(find.byKey(const Key('explanationMore')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('explanationMore')));
+      await settle(tester);
+      expect(find.text('The long article text.'), findsOneWidget);
+
+      await _chatNext(tester);
+      expect(find.text('The long article text.'), findsOneWidget);
+    });
+
+    testWidgets('after the last reply, Finish sends it without asking again', (tester) async {
+      final app = await startChat(tester, described: {'q1'});
+      await _pick(tester, 'o1a');
+      await _chatNext(tester);
+      await _pick(tester, 'o2a');
+      await _chatNext(tester);
+      await _pick(tester, 'o3b');
+      expect(find.byKey(const Key('chatEnd')), findsNothing);
+
+      await tester.ensureVisible(find.byKey(const Key('examFinish')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('examFinish')));
+      await settle(tester);
+
+      expect(find.text('Submit your answers?'), findsNothing);
+      final body = app.backend.requestsTo(submit).single.data as Map;
+      expect(body['answers'], {'q1': 'o1a', 'q2': 'o2a', 'q3': 'o3b'});
+      expect(find.text('You passed'), findsOneWidget);
+    });
+
+    testWidgets('finishing early asks first', (tester) async {
+      final app = await startChat(tester);
+      await _pick(tester, 'o1a');
+
+      await tester.tap(find.byKey(const Key('chatEnd')));
+      await settle(tester);
+      expect(find.textContaining('1 of 3 answered'), findsOneWidget);
+      expect(app.backend.requestsTo(submit), isEmpty);
+
+      await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
+      await settle(tester);
+      expect((app.backend.requestsTo(submit).single.data as Map)['answers'], {'q1': 'o1a'});
+    });
+
+    testWidgets('an answer that could not be checked can be sent again', (tester) async {
+      final app = await startChat(tester);
+      app.backend.overrides[reveal] = () => failure(500);
+
+      await _pick(tester, 'o1b');
+      expect(find.textContaining('Tap to retry.'), findsOneWidget);
+      expect(find.byKey(const Key('examNext')), findsNothing);
+
+      app.backend.overrides.remove(reveal);
+      await _pick(tester, 'o1b');
+
+      expect(find.text('Not correct'), findsOneWidget);
+      expect(find.textContaining('try again'), findsNothing);
+      expect(app.backend.revealed, {'q1': 'o1b'});
+    });
+
+    testWidgets('reopened, it is still a chat and carries on at the next question', (tester) async {
+      await startChat(tester);
+      await _pick(tester, 'o1c');
+      await _leaveExam(tester);
+
+      await scrollAndTap(tester, find.byKey(const Key('examResume')));
+
+      expect(find.byKey(const Key('style-chat')), findsNothing, reason: 'not asked twice');
+      expect(find.text('Question 2 of 3'), findsOneWidget);
+      expect(find.text('Not correct'), findsOneWidget);
+      expect(find.byKey(const Key('option-o2a')), findsOneWidget);
+    });
+  });
+
+  group('answers at the end', () {
+    testWidgets('nothing is told during the exam, and an answer can change', (tester) async {
+      final backend = FakeBackend()..described = {'q1', 'q2', 'q3'};
+      final app = await _signedIn(tester, backend: backend);
+      await _openExams(tester);
+      await _startExam(tester);
+      expect(app.backend.requestsTo('v1/examinations/attempts').single.data, isNull);
+      expect(find.text('20:00'), findsOneWidget);
 
       await _answer(tester, 'o1b');
       await _answer(tester, 'o1c');
       await settle(tester);
 
-      expect(find.textContaining('explanation'), findsNothing);
       expect(find.text('Explanation'), findsNothing);
-      expect(radio('o1b'), findsOneWidget);
-      expect(app.backend.requestsTo('v1/examinations/attempts/a1/reveal'), isEmpty);
+      expect(find.textContaining('Correct'), findsNothing);
+      expect(find.byKey(const Key('option-o1a')), findsOneWidget);
+      expect(app.backend.requestsTo(reveal), isEmpty);
+
+      await _leaveExam(tester);
+      await scrollAndTap(tester, find.byKey(const Key('examResume')));
+      expect(find.byType(RadioGroup<String>), findsOneWidget, reason: 'still the same way');
     });
 
-    testWidgets('choosing shows the explanation and makes the answer final', (tester) async {
-      final app = await startWith(tester, {'q1', 'q2', 'q3'});
-      expect(find.textContaining('Choosing an answer shows the explanation'), findsOneWidget);
-      expect(find.textContaining('Why q1'), findsNothing);
-
-      await _answer(tester, 'o1b');
-      await settle(tester);
-
-      final sent = app.backend.requestsTo('v1/examinations/attempts/a1/reveal').single;
-      expect(sent.data, {'questionId': 'q1', 'optionId': 'o1b'});
-      expect(find.text('Why q1'), findsOneWidget);
-      expect(find.text('Your answer is now final.'), findsOneWidget);
-      expect(find.text('Your answer'), findsOneWidget);
-      expect(find.text('Correct answer'), findsOneWidget);
-      expect(radio('o1a'), findsNothing);
-
-      // Still final after going away and coming back.
-      await _next(tester);
-      expect(find.text('Why q1'), findsNothing);
-      await scrollAndTap(tester, find.widgetWithText(OutlinedButton, 'Previous'));
-      expect(find.text('Why q1'), findsOneWidget);
-      expect(radio('o1a'), findsNothing);
-    });
-
-    testWidgets('the final answers are the ones submitted, and the review explains them', (tester) async {
-      final app = await startWith(tester, {'q1'});
+    testWidgets('the answers and explanations come after submitting', (tester) async {
+      final backend = FakeBackend()..described = {'q1'};
+      final app = await _signedIn(tester, backend: backend);
+      await _openExams(tester);
+      await _startExam(tester);
 
       await _takeExam(tester);
       await _finishAndSubmit(tester);
 
-      final body = app.backend.requestsTo('v1/examinations/attempts/a1/submit').single.data as Map;
-      expect(body['answers'], {'q1': 'o1a', 'q2': 'o2a', 'q3': 'o3b'});
+      expect((app.backend.requestsTo(submit).single.data as Map)['answers'], {'q1': 'o1a', 'q2': 'o2a', 'q3': 'o3b'});
       await tester.scrollUntilVisible(find.text('Why q1'), 200, scrollable: find.byType(Scrollable).hitTestable().first);
       expect(find.text('Explanation'), findsOneWidget);
-    });
-
-    testWidgets('if it cannot be fetched the answer is kept and it can be asked again', (tester) async {
-      final app = await startWith(tester, {'q1'});
-      app.backend.overrides['v1/examinations/attempts/a1/reveal'] = () => failure(500);
-
-      await _answer(tester, 'o1b');
-      await settle(tester);
-      expect(find.text('Why q1'), findsNothing);
-      expect(radio('o1b'), findsOneWidget);
-
-      app.backend.overrides.remove('v1/examinations/attempts/a1/reveal');
-      await scrollAndTap(tester, find.byKey(const Key('showExplanation')));
-
-      expect(find.text('Why q1'), findsOneWidget);
-      expect(app.backend.revealed, {'q1': 'o1b'});
-    });
-
-    testWidgets('an exam reopened keeps the answers the server holds as final', (tester) async {
-      await startWith(tester, {'q1'});
-      await _answer(tester, 'o1c');
-      await settle(tester);
-
-      await _systemBack(tester);
-      await tester.tap(find.widgetWithText(TextButton, 'Leave'));
-      await settle(tester);
-      await scrollAndTap(tester, find.byKey(const Key('examResume')));
-
-      expect(find.text('Why q1'), findsOneWidget);
-      expect(radio('o1a'), findsNothing);
+      expect(app.backend.requestsTo(reveal), isEmpty);
     });
   });
 
@@ -217,7 +447,7 @@ void main() {
 
       final start = tester.widget<FilledButton>(find.byKey(const Key('examStart')));
       expect(start.onPressed, isNull);
-      expect(find.textContaining('no exam attempts left'), findsWidgets);
+      expect(find.textContaining('No attempts left'), findsWidgets);
     });
 
     testWidgets('offline: shows a banner, and starting needs internet', (tester) async {
@@ -226,12 +456,12 @@ void main() {
 
       await _goOffline(tester, app);
 
-      expect(find.textContaining('You are offline'), findsOneWidget);
+      expect(find.textContaining('Offline. Saved items'), findsOneWidget);
       expect(
         tester.widget<FilledButton>(find.byKey(const Key('examStart'))).onPressed,
         isNull,
       );
-      expect(find.text('Starting an exam needs an internet connection.'), findsOneWidget);
+      expect(find.text('Needs internet.'), findsOneWidget);
     });
 
     testWidgets('past results open a result with the review', (tester) async {
@@ -365,7 +595,7 @@ void main() {
       await tester.tap(find.byKey(const Key('examFinish')));
       await settle(tester);
 
-      expect(find.text('1 of 3 answered. You cannot change them after.'), findsOneWidget);
+      expect(find.text('1 of 3 answered. Final.'), findsOneWidget);
       await tester.tap(find.text('Keep going'));
       await settle(tester);
       expect(find.text('Question 3 of 3'), findsOneWidget);
@@ -404,7 +634,7 @@ void main() {
       await tester.tap(find.text('Leave'));
       await settle(tester);
 
-      await scrollAndTap(tester, find.byKey(const Key('examStart')));
+      await _startExam(tester);
 
       final keys = app.backend.requestsTo('v1/examinations/attempts').map((r) => r.headers['Idempotency-Key']).toSet();
       expect(keys, hasLength(2));
@@ -437,7 +667,7 @@ void main() {
       await _takeExam(tester);
 
       await _finishAndSubmit(tester);
-      expect(find.text('Check your internet connection and try again.'), findsOneWidget);
+      expect(find.text('Check your internet.'), findsOneWidget);
       expect(find.byKey(const Key('examFinish')), findsOneWidget, reason: 'still on the exam');
 
       backend.submitOverride = null;
@@ -456,7 +686,7 @@ void main() {
 
       await _finishAndSubmit(tester);
 
-      expect(find.text('The time for this exam ran out.'), findsOneWidget);
+      expect(find.text('Time ran out.'), findsOneWidget);
     });
 
     testWidgets('the countdown runs, and submits by itself at zero', (tester) async {
@@ -503,8 +733,104 @@ void main() {
       final stored = await app.store.tickets('u1');
       expect(stored, hasLength(2));
       expect(stored.first.token, startsWith('signed.ticket'));
+      // The right answers come along for the chat exam; the options stay unmarked.
       expect(stored.first.questionsJson, isNot(contains('isCorrect')));
-      expect(stored.first.questionsJson, isNot(contains('correctOptionId')));
+      expect(stored.first.questionsJson, contains('correctOptionId'));
+    });
+
+    testWidgets('offline chat replies from the phone, and stays answered when reopened', (tester) async {
+      final backend = FakeBackend()..described = {'q1'};
+      final app = await _signedIn(tester, backend: backend);
+      await _openExams(tester);
+      await prepare(tester);
+      await _goOffline(tester, app);
+      await _openSaved(tester, style: 'chat');
+      expect(find.text('Why q1'), findsNothing, reason: 'not before the answer');
+
+      await _pick(tester, 'o1b');
+
+      expect(find.text('Not correct'), findsOneWidget);
+      expect(find.text('The right answer: Answer 1a'), findsOneWidget);
+      expect(find.text('Why q1'), findsOneWidget);
+      expect(find.byKey(const Key('option-o1a')), findsNothing);
+      expect(app.backend.requestsTo('v1/examinations/attempts/a1/reveal'), isEmpty);
+
+      await _leaveExam(tester);
+      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+
+      expect(find.byKey(const Key('style-chat')), findsNothing, reason: 'not asked twice');
+      expect(find.text('Why q1'), findsOneWidget);
+      expect(find.text('Question 2 of 3'), findsOneWidget);
+    });
+
+    testWidgets('offline, a chat has no clock and is sent without a duration', (tester) async {
+      var clock = DateTime.utc(2026, 12, 1, 10);
+      final app = await _signedIn(tester, now: () => clock);
+      await _openExams(tester);
+      await prepare(tester);
+      await _goOffline(tester, app);
+      await _openSaved(tester, style: 'chat');
+
+      expect(find.textContaining(RegExp(r'^\d\d:\d\d$')), findsNothing);
+      clock = clock.add(const Duration(hours: 3));
+      await tester.pump(const Duration(seconds: 2));
+      await settle(tester);
+      expect(await app.store.pending('u1'), isEmpty, reason: 'time does not finish it');
+
+      await _pick(tester, 'o1a');
+      await tester.tap(find.byKey(const Key('chatEnd')));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Submit'));
+      await settle(tester);
+
+      final payload = (await app.store.pending('u1')).single.payloadJson;
+      expect(payload, contains('o1a'));
+      expect(payload, isNot(contains('durationSec')));
+    });
+
+    testWidgets('offline with answers at the end, nothing is told during the exam', (tester) async {
+      final backend = FakeBackend()..described = {'q1'};
+      final app = await _signedIn(tester, backend: backend);
+      await _openExams(tester);
+      await prepare(tester);
+      await _goOffline(tester, app);
+      await _openSaved(tester);
+
+      await tester.tap(find.byKey(const Key('option-o1b')));
+      await settle(tester);
+
+      expect(find.text('Why q1'), findsNothing);
+      expect(find.textContaining('correct'), findsNothing);
+      expect(find.byKey(const Key('option-o1a')), findsOneWidget);
+    });
+
+    testWidgets('closing the choice does not start the clock', (tester) async {
+      final app = await _signedIn(tester);
+      await _openExams(tester);
+      await prepare(tester);
+
+      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _systemBack(tester);
+
+      final ticket = (await app.store.ticket('u1', 'ticket-1-1'))!;
+      expect(ticket.status, 'ready');
+      expect(ticket.startedAt, isNull);
+    });
+
+    testWidgets('an exam saved without its answers cannot be a chat', (tester) async {
+      final backend = FakeBackend()..packsWithoutAnswers = true;
+      final app = await _signedIn(tester, backend: backend);
+      await _openExams(tester);
+      await prepare(tester);
+
+      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      expect(find.text('Not for this saved exam.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('style-chat')));
+      await settle(tester);
+      expect((await app.store.ticket('u1', 'ticket-1-1'))!.status, 'ready');
+
+      await _choose(tester, 'atEnd');
+      expect(find.byKey(const Key('option-o1a')), findsOneWidget);
     });
 
     testWidgets('pictures are fetched ahead so the exam has its signs', (tester) async {
@@ -523,10 +849,10 @@ void main() {
       await prepare(tester);
       await _goOffline(tester, app);
 
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
       await _takeExam(tester);
       await _finishAndSubmit(tester);
-      expect(find.text('Saved. Your result appears when you are back online.'), findsOneWidget);
+      expect(find.text('Saved. Result when online.'), findsOneWidget);
       await tester.tap(find.text('Close'));
       await settle(tester);
 
@@ -549,7 +875,7 @@ void main() {
       await _openExams(tester);
       await prepare(tester);
       await _goOffline(tester, app);
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
       await _takeExam(tester);
       await _finishAndSubmit(tester);
       await tester.tap(find.text('Close'));
@@ -581,7 +907,7 @@ void main() {
       await _openExams(tester);
       await prepare(tester);
       await _goOffline(tester, app);
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
       await _takeExam(tester);
       await _finishAndSubmit(tester);
       await tester.tap(find.text('Close'));
@@ -618,7 +944,7 @@ void main() {
       await _openExams(tester);
       await prepare(tester);
       await _goOffline(tester, app);
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
       await _takeExam(tester);
       await _finishAndSubmit(tester);
       await tester.tap(find.text('Close'));
@@ -638,13 +964,13 @@ void main() {
       final app = await _signedIn(tester, backend: backend);
       await _openExams(tester);
       await prepare(tester);
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
       await _takeExam(tester);
       await _finishAndSubmit(tester);
       await tester.tap(find.text('Close'));
       await settle(tester);
 
-      expect(find.textContaining('could not be accepted'), findsOneWidget);
+      expect(find.textContaining('Offline exam refused'), findsOneWidget);
       expect(find.textContaining('it was not sent in time'), findsOneWidget);
       expect(await app.store.pending('u1'), isEmpty);
     });
@@ -677,7 +1003,7 @@ void main() {
       await _openExams(tester);
       await prepare(tester);
       await _goOffline(tester, app);
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
       await _takeExam(tester);
       await _finishAndSubmit(tester);
       await tester.tap(find.text('Close'));
@@ -685,7 +1011,7 @@ void main() {
 
       await openTab(tester, 'Account');
       final warning = find.text(
-        '1 offline exams are not sent yet. Log in on this phone later to send them.',
+        '1 exams not sent. Log in later.',
       );
       await tester.scrollUntilVisible(
         warning,
@@ -703,14 +1029,14 @@ void main() {
       final app = await _signedIn(tester, now: () => clock);
       await _openExams(tester);
       await prepare(tester);
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
       await _systemBack(tester);
       await tester.tap(find.text('Leave'));
       await settle(tester);
 
       final started = (await app.store.ticket('u1', 'ticket-1-1'))!.startedAt;
       clock = clock.add(const Duration(minutes: 5));
-      await scrollAndTap(tester, find.byKey(const Key('offlineTake')));
+      await _openSaved(tester);
 
       final again = (await app.store.ticket('u1', 'ticket-1-1'))!.startedAt;
       expect(again!.isAtSameMomentAs(started!), isTrue);

@@ -169,7 +169,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInHint.
   ///
   /// In en, this message translates to:
-  /// **'Log in with the phone number on your account.'**
+  /// **'Use your account phone number.'**
   String get signInHint;
 
   /// No description provided for @phoneLabel.
@@ -187,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @phoneInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a 10-digit number starting with 073, 078 or 079.'**
+  /// **'10 digits: 073, 078 or 079.'**
   String get phoneInvalid;
 
   /// No description provided for @passwordLabel.
@@ -199,7 +199,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordHint.
   ///
   /// In en, this message translates to:
-  /// **'From our SMS, or the one you chose'**
+  /// **'From SMS, or your own'**
   String get passwordHint;
 
   /// No description provided for @passwordRequired.
@@ -223,7 +223,7 @@ abstract class AppLocalizations {
   /// No description provided for @passwordBySms.
   ///
   /// In en, this message translates to:
-  /// **'After you pay, we send your password by SMS.'**
+  /// **'Password comes by SMS after payment.'**
   String get passwordBySms;
 
   /// No description provided for @forgotPassword.
@@ -253,19 +253,19 @@ abstract class AppLocalizations {
   /// No description provided for @errorTooManyAttempts.
   ///
   /// In en, this message translates to:
-  /// **'Too many attempts. Wait a minute, then try again.'**
+  /// **'Too many tries. Wait a minute.'**
   String get errorTooManyAttempts;
 
   /// No description provided for @errorOffline.
   ///
   /// In en, this message translates to:
-  /// **'Check your internet connection and try again.'**
+  /// **'Check your internet.'**
   String get errorOffline;
 
   /// No description provided for @errorServer.
   ///
   /// In en, this message translates to:
-  /// **'The server had a problem. Try again later.'**
+  /// **'Server problem. Try later.'**
   String get errorServer;
 
   /// No description provided for @errorGeneric.
@@ -277,7 +277,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorDeviceClock.
   ///
   /// In en, this message translates to:
-  /// **'Check the date and time on your phone, then try again.'**
+  /// **'Check your phone\'s date and time.'**
   String get errorDeviceClock;
 
   /// No description provided for @tryAgain.
@@ -409,7 +409,7 @@ abstract class AppLocalizations {
   /// No description provided for @noExamsMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your results appear here after your first exam.'**
+  /// **'No results yet.'**
   String get noExamsMessage;
 
   /// No description provided for @passed.
@@ -460,12 +460,6 @@ abstract class AppLocalizations {
   /// **'Not started'**
   String get statusNotStarted;
 
-  /// No description provided for @statusInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'In progress'**
-  String get statusInProgress;
-
   /// No description provided for @statusCompleted.
   ///
   /// In en, this message translates to:
@@ -487,13 +481,13 @@ abstract class AppLocalizations {
   /// No description provided for @lockedMessage.
   ///
   /// In en, this message translates to:
-  /// **'Your plan does not include this lesson, or it has ended.'**
+  /// **'Not in your plan, or it ended.'**
   String get lockedMessage;
 
   /// No description provided for @lockedGuestMessage.
   ///
   /// In en, this message translates to:
-  /// **'Log in to see whether your plan includes this lesson.'**
+  /// **'Log in to check your plan.'**
   String get lockedGuestMessage;
 
   /// No description provided for @playerComingTitle.
@@ -517,7 +511,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroDesc.
   ///
   /// In en, this message translates to:
-  /// **'Practise 20 questions in 20 minutes and learn the road rules.'**
+  /// **'20 questions, 20 minutes. Learn road rules.'**
   String get heroDesc;
 
   /// No description provided for @faqTitle.
@@ -679,7 +673,7 @@ abstract class AppLocalizations {
   /// No description provided for @payPhoneInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter an MTN number: 10 digits starting with 078 or 079.'**
+  /// **'MTN: 10 digits, 078 or 079.'**
   String get payPhoneInvalid;
 
   /// No description provided for @momoNameLabel.
@@ -691,7 +685,7 @@ abstract class AppLocalizations {
   /// No description provided for @momoNameRequired.
   ///
   /// In en, this message translates to:
-  /// **'Enter the name on your MoMo account.'**
+  /// **'Enter your MoMo name.'**
   String get momoNameRequired;
 
   /// No description provided for @payingForAccount.
@@ -703,7 +697,7 @@ abstract class AppLocalizations {
   /// No description provided for @mtnRequired.
   ///
   /// In en, this message translates to:
-  /// **'MoMo needs an MTN number (078 or 079), and your account uses another. Call {phone}.'**
+  /// **'MoMo needs 078 or 079. Call {phone}.'**
   String mtnRequired(String phone);
 
   /// No description provided for @continueLabel.
@@ -727,7 +721,7 @@ abstract class AppLocalizations {
   /// No description provided for @dialerFailed.
   ///
   /// In en, this message translates to:
-  /// **'The dialer did not open. Copy the code and dial it yourself.'**
+  /// **'Dialer did not open. Copy the code.'**
   String get dialerFailed;
 
   /// No description provided for @copyCode.
@@ -769,7 +763,7 @@ abstract class AppLocalizations {
   /// No description provided for @notReceived.
   ///
   /// In en, this message translates to:
-  /// **'No payment received yet. Wait about 30 seconds and check again. If you were charged, call {phone}.'**
+  /// **'Not received yet. Check again in 30 seconds. Charged? Call {phone}.'**
   String notReceived(String phone);
 
   /// No description provided for @confirmedTitle.
@@ -835,19 +829,19 @@ abstract class AppLocalizations {
   /// No description provided for @examRuleOneAnswer.
   ///
   /// In en, this message translates to:
-  /// **'Each question has exactly one correct answer.'**
+  /// **'One correct answer each'**
   String get examRuleOneAnswer;
 
   /// No description provided for @examRuleChange.
   ///
   /// In en, this message translates to:
-  /// **'You can change your answers before submitting.'**
+  /// **'Change answers before submitting'**
   String get examRuleChange;
 
   /// No description provided for @examRuleSubmit.
   ///
   /// In en, this message translates to:
-  /// **'Once you submit, you can\'t change your answers.'**
+  /// **'No changes after submitting'**
   String get examRuleSubmit;
 
   /// No description provided for @examInAppSoon.
@@ -889,19 +883,19 @@ abstract class AppLocalizations {
   /// No description provided for @errorAccountDisabled.
   ///
   /// In en, this message translates to:
-  /// **'This account is not active. Please contact support.'**
+  /// **'Account not active. Contact support.'**
   String get errorAccountDisabled;
 
   /// No description provided for @errorDeviceBlocked.
   ///
   /// In en, this message translates to:
-  /// **'This phone is blocked. Please contact support.'**
+  /// **'Phone blocked. Contact support.'**
   String get errorDeviceBlocked;
 
   /// No description provided for @errorPurchasesNotAvailable.
   ///
   /// In en, this message translates to:
-  /// **'Buying is not available in the app yet. Plans are managed on our website.'**
+  /// **'Buy plans on our website.'**
   String get errorPurchasesNotAvailable;
 
   /// No description provided for @deviceLimitTitle.
@@ -913,7 +907,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceLimitBody.
   ///
   /// In en, this message translates to:
-  /// **'Your account is logged in on the maximum number of phones. Choose one to remove, then log in on this phone.'**
+  /// **'Too many phones. Remove one to log in.'**
   String get deviceLimitBody;
 
   /// No description provided for @deviceRemoveAndLogIn.
@@ -949,7 +943,7 @@ abstract class AppLocalizations {
   /// No description provided for @recoverIntro.
   ///
   /// In en, this message translates to:
-  /// **'Enter your phone number. We will send you a 6-digit code by SMS.'**
+  /// **'We send a 6-digit code by SMS.'**
   String get recoverIntro;
 
   /// No description provided for @recoverSend.
@@ -961,7 +955,7 @@ abstract class AppLocalizations {
   /// No description provided for @recoverCodeSent.
   ///
   /// In en, this message translates to:
-  /// **'We sent a code to {phone}. It works once and expires in 10 minutes.'**
+  /// **'Code sent to {phone}. Valid 10 minutes.'**
   String recoverCodeSent(String phone);
 
   /// No description provided for @recoverCodeLabel.
@@ -991,7 +985,7 @@ abstract class AppLocalizations {
   /// No description provided for @recoverDone.
   ///
   /// In en, this message translates to:
-  /// **'Password saved. Log in with your new password.'**
+  /// **'Password saved. Log in.'**
   String get recoverDone;
 
   /// No description provided for @recoverBackToLogin.
@@ -1009,13 +1003,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorCodeExpired.
   ///
   /// In en, this message translates to:
-  /// **'That code has expired. Ask for a new one.'**
+  /// **'Code expired. Get a new one.'**
   String get errorCodeExpired;
 
   /// No description provided for @errorCodeLocked.
   ///
   /// In en, this message translates to:
-  /// **'Too many wrong codes. Ask for a new one.'**
+  /// **'Too many wrong codes. Get a new one.'**
   String get errorCodeLocked;
 
   /// No description provided for @errorWeakPassword.
@@ -1027,7 +1021,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorWaitMoment.
   ///
   /// In en, this message translates to:
-  /// **'Please wait a moment before asking again.'**
+  /// **'Wait a moment.'**
   String get errorWaitMoment;
 
   /// No description provided for @codeRequired.
@@ -1045,7 +1039,7 @@ abstract class AppLocalizations {
   /// No description provided for @devicesIntro.
   ///
   /// In en, this message translates to:
-  /// **'These phones are logged in to your account. Remove any you do not use or do not recognise.'**
+  /// **'Remove phones you don\'t use.'**
   String get devicesIntro;
 
   /// No description provided for @deviceThisPhone.
@@ -1063,7 +1057,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceRemoveConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Remove this phone? It will be logged out.'**
+  /// **'Remove and log out this phone?'**
   String get deviceRemoveConfirm;
 
   /// No description provided for @devicesEmpty.
@@ -1141,7 +1135,7 @@ abstract class AppLocalizations {
   /// No description provided for @manageOnWebsite.
   ///
   /// In en, this message translates to:
-  /// **'Plans and payments are managed on our website. Your plan appears here after you pay.'**
+  /// **'Manage plans on our website.'**
   String get manageOnWebsite;
 
   /// No description provided for @notificationsTitle.
@@ -1207,7 +1201,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateRequiredBody.
   ///
   /// In en, this message translates to:
-  /// **'This version is no longer supported. Update Umuhanda Academy from Google Play to continue.'**
+  /// **'Update the app on Google Play.'**
   String get updateRequiredBody;
 
   /// No description provided for @navMyPlan.
@@ -1243,7 +1237,7 @@ abstract class AppLocalizations {
   /// No description provided for @examHubIntro.
   ///
   /// In en, this message translates to:
-  /// **'20 questions, 20 minutes. You need 12 right to pass.'**
+  /// **'20 questions. Pass: 12.'**
   String get examHubIntro;
 
   /// No description provided for @examStart.
@@ -1255,7 +1249,7 @@ abstract class AppLocalizations {
   /// No description provided for @examStartNeedsAttempts.
   ///
   /// In en, this message translates to:
-  /// **'You have no exam attempts left. Plans are managed on our website.'**
+  /// **'No attempts left. See plans.'**
   String get examStartNeedsAttempts;
 
   /// No description provided for @examStartNeedsSignIn.
@@ -1267,7 +1261,7 @@ abstract class AppLocalizations {
   /// No description provided for @examStartNeedsInternet.
   ///
   /// In en, this message translates to:
-  /// **'Starting an exam needs an internet connection.'**
+  /// **'Needs internet.'**
   String get examStartNeedsInternet;
 
   /// No description provided for @examResume.
@@ -1291,7 +1285,7 @@ abstract class AppLocalizations {
   /// No description provided for @examAttemptsNote.
   ///
   /// In en, this message translates to:
-  /// **'Starting an exam uses one attempt.'**
+  /// **'Uses one attempt.'**
   String get examAttemptsNote;
 
   /// No description provided for @examQuestionOf.
@@ -1333,7 +1327,7 @@ abstract class AppLocalizations {
   /// No description provided for @examSubmitBody.
   ///
   /// In en, this message translates to:
-  /// **'{answered} of {total} answered. You cannot change them after.'**
+  /// **'{answered} of {total} answered. Final.'**
   String examSubmitBody(int answered, int total);
 
   /// No description provided for @examSubmit.
@@ -1375,7 +1369,7 @@ abstract class AppLocalizations {
   /// No description provided for @examLeaveBody.
   ///
   /// In en, this message translates to:
-  /// **'Your answers are saved on this phone and the clock keeps running. You can come back from the Exams page.'**
+  /// **'Saved. The clock keeps running.'**
   String get examLeaveBody;
 
   /// No description provided for @examLeave.
@@ -1387,13 +1381,13 @@ abstract class AppLocalizations {
   /// No description provided for @errorExamAccessDenied.
   ///
   /// In en, this message translates to:
-  /// **'You have no exam attempts left, or your access has ended.'**
+  /// **'No attempts left, or access ended.'**
   String get errorExamAccessDenied;
 
   /// No description provided for @errorExamExpired.
   ///
   /// In en, this message translates to:
-  /// **'The time for this exam ran out.'**
+  /// **'Time ran out.'**
   String get errorExamExpired;
 
   /// No description provided for @errorExamClosed.
@@ -1474,34 +1468,142 @@ abstract class AppLocalizations {
   /// **'Explanation'**
   String get explanationTitle;
 
-  /// No description provided for @explanationWarning.
+  /// No description provided for @styleTitle.
   ///
   /// In en, this message translates to:
-  /// **'Choosing an answer shows the explanation. You cannot change it after.'**
-  String get explanationWarning;
+  /// **'Choose'**
+  String get styleTitle;
 
-  /// No description provided for @explanationFinal.
+  /// No description provided for @styleChat.
   ///
   /// In en, this message translates to:
-  /// **'Your answer is now final.'**
-  String get explanationFinal;
+  /// **'Chat'**
+  String get styleChat;
 
-  /// No description provided for @explanationShow.
+  /// No description provided for @styleChatHint.
   ///
   /// In en, this message translates to:
-  /// **'Show explanation'**
-  String get explanationShow;
+  /// **'No time limit. Instant answers.'**
+  String get styleChatHint;
 
-  /// No description provided for @explanationLoading.
+  /// No description provided for @styleChatUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Getting the explanation'**
-  String get explanationLoading;
+  /// **'Not for this saved exam.'**
+  String get styleChatUnavailable;
+
+  /// No description provided for @styleAtEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam'**
+  String get styleAtEnd;
+
+  /// No description provided for @styleAtEndHint.
+  ///
+  /// In en, this message translates to:
+  /// **'20 minutes. Answers at the end.'**
+  String get styleAtEndHint;
+
+  /// No description provided for @chatCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get chatCorrect;
+
+  /// No description provided for @chatWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not correct'**
+  String get chatWrong;
+
+  /// No description provided for @chatRightAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The right answer: {answer}'**
+  String chatRightAnswer(String answer);
+
+  /// No description provided for @chatChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking your answer'**
+  String get chatChecking;
+
+  /// No description provided for @chatLeaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. Continue later.'**
+  String get chatLeaveBody;
+
+  /// No description provided for @ruleTimed.
+  ///
+  /// In en, this message translates to:
+  /// **'20 questions, 20 minutes'**
+  String get ruleTimed;
+
+  /// No description provided for @ruleUntimed.
+  ///
+  /// In en, this message translates to:
+  /// **'20 questions, no time limit'**
+  String get ruleUntimed;
+
+  /// No description provided for @rulePass.
+  ///
+  /// In en, this message translates to:
+  /// **'Pass: 12 of 20'**
+  String get rulePass;
+
+  /// No description provided for @ruleChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Each answer is checked at once'**
+  String get ruleChecked;
+
+  /// No description provided for @ruleFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes after answering'**
+  String get ruleFinal;
+
+  /// No description provided for @ruleInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your internet on.'**
+  String get ruleInternet;
+
+  /// No description provided for @rulesStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get rulesStart;
+
+  /// No description provided for @rulesNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Not ready'**
+  String get rulesNotReady;
+
+  /// No description provided for @chatTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry.'**
+  String get chatTryAgain;
+
+  /// No description provided for @explanationMore.
+  ///
+  /// In en, this message translates to:
+  /// **'See more'**
+  String get explanationMore;
+
+  /// No description provided for @explanationLess.
+  ///
+  /// In en, this message translates to:
+  /// **'See less'**
+  String get explanationLess;
 
   /// No description provided for @offlineBanner.
   ///
   /// In en, this message translates to:
-  /// **'You are offline. Saved lessons and offline exams still work.'**
+  /// **'Offline. Saved items still work.'**
   String get offlineBanner;
 
   /// No description provided for @offlineSectionTitle.
@@ -1513,13 +1615,13 @@ abstract class AppLocalizations {
   /// No description provided for @offlineSectionIntro.
   ///
   /// In en, this message translates to:
-  /// **'Get exams ready now, take them later without internet. They use your attempts straight away.'**
+  /// **'Save now, take later. Uses attempts now.'**
   String get offlineSectionIntro;
 
   /// No description provided for @offlinePrepare.
   ///
   /// In en, this message translates to:
-  /// **'Get exams ready for offline'**
+  /// **'Save offline exams'**
   String get offlinePrepare;
 
   /// No description provided for @offlinePreparing.
@@ -1543,13 +1645,13 @@ abstract class AppLocalizations {
   /// No description provided for @offlineTake.
   ///
   /// In en, this message translates to:
-  /// **'Take an offline exam'**
+  /// **'Take offline exam'**
   String get offlineTake;
 
   /// No description provided for @offlineSaved.
   ///
   /// In en, this message translates to:
-  /// **'Saved. Your result appears when you are back online.'**
+  /// **'Saved. Result when online.'**
   String get offlineSaved;
 
   /// No description provided for @offlineNoneReady.
@@ -1573,7 +1675,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorPackAlreadyIssued.
   ///
   /// In en, this message translates to:
-  /// **'You already have offline exams to finish. Take them first.'**
+  /// **'Finish your saved exams first.'**
   String get errorPackAlreadyIssued;
 
   /// No description provided for @syncWaiting.
@@ -1603,7 +1705,7 @@ abstract class AppLocalizations {
   /// No description provided for @syncRejectedExam.
   ///
   /// In en, this message translates to:
-  /// **'An offline exam could not be accepted: {reason}'**
+  /// **'Offline exam refused: {reason}'**
   String syncRejectedExam(String reason);
 
   /// No description provided for @syncDismiss.
@@ -1633,26 +1735,32 @@ abstract class AppLocalizations {
   /// No description provided for @syncLogoutWarning.
   ///
   /// In en, this message translates to:
-  /// **'{count} offline exams are not sent yet. Log in on this phone later to send them.'**
+  /// **'{count} exams not sent. Log in later.'**
   String syncLogoutWarning(int count);
 
   /// No description provided for @lessonVideoNeedsInternet.
   ///
   /// In en, this message translates to:
-  /// **'Videos need an internet connection. Your saved files still work.'**
+  /// **'Video needs internet.'**
   String get lessonVideoNeedsInternet;
+
+  /// No description provided for @lessonWatchToEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch to the end.'**
+  String get lessonWatchToEnd;
+
+  /// No description provided for @lessonFinishPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish the one before.'**
+  String get lessonFinishPrevious;
 
   /// No description provided for @lessonWatchedLabel.
   ///
   /// In en, this message translates to:
   /// **'Watched'**
   String get lessonWatchedLabel;
-
-  /// No description provided for @lessonMarkWatched.
-  ///
-  /// In en, this message translates to:
-  /// **'Mark as watched'**
-  String get lessonMarkWatched;
 
   /// No description provided for @lessonVideoUnavailable.
   ///
@@ -1705,7 +1813,7 @@ abstract class AppLocalizations {
   /// No description provided for @fileNeedsInternet.
   ///
   /// In en, this message translates to:
-  /// **'Connect to the internet to save this file.'**
+  /// **'Saving needs internet.'**
   String get fileNeedsInternet;
 
   /// No description provided for @fileSizeKb.
@@ -1717,7 +1825,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorFileOpen.
   ///
   /// In en, this message translates to:
-  /// **'No app on this phone can open this file.'**
+  /// **'No app can open this file.'**
   String get errorFileOpen;
 
   /// No description provided for @lessonOpen.
@@ -1729,19 +1837,19 @@ abstract class AppLocalizations {
   /// No description provided for @paidHasPassword.
   ///
   /// In en, this message translates to:
-  /// **'We sent a new password to your phone by SMS. Log in with it to see your access.'**
+  /// **'New password sent by SMS. Log in.'**
   String get paidHasPassword;
 
   /// No description provided for @paidPasswordSent.
   ///
   /// In en, this message translates to:
-  /// **'We sent your password to {phone} by SMS. Use it to log in another time.'**
+  /// **'Password sent to {phone}.'**
   String paidPasswordSent(String phone);
 
   /// No description provided for @errorNotAvailableYet.
   ///
   /// In en, this message translates to:
-  /// **'This is not available on the server yet. Please try again later.'**
+  /// **'Not available yet. Try later.'**
   String get errorNotAvailableYet;
 }
 

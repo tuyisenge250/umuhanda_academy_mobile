@@ -52,8 +52,8 @@ void main() {
       await _signedIn(tester, backend: backend);
       await openTab(tester, 'Lessons');
 
-      await tester.tap(find.text('Second lesson'));
-      await settle(tester);
+      // The second category is further down the path.
+      await scrollAndTap(tester, find.text('Second lesson'));
 
       expect(find.byKey(const Key('video-yt2')), findsNothing);
       expect(find.text('Close'), findsOneWidget);
@@ -124,28 +124,28 @@ void main() {
       expect(app.backend.requestsTo('v1/sync'), hasLength(1));
     });
 
-    testWidgets('the button marks it watched by hand', (tester) async {
+    testWidgets('there is no way to mark it watched without watching', (tester) async {
       final app = await _signedIn(tester);
       await _openFirstLesson(tester);
 
-      await tester.tap(find.byKey(const Key('markWatched')));
-      await settle(tester);
-
-      expect(app.backend.requestsTo('v1/sync'), hasLength(1));
       expect(find.byKey(const Key('markWatched')), findsNothing);
+      expect(find.text('Mark as watched'), findsNothing);
+      expect(app.backend.requestsTo('v1/sync'), isEmpty);
     });
 
-    testWidgets('finishing offline keeps it and sends it when the connection returns', (tester) async {
+    testWidgets('finishing as the connection drops keeps it and sends it later', (tester) async {
       final app = await _signedIn(tester);
       await _openFirstLesson(tester);
-      await _offline(tester, app);
-      await tester.tap(find.byKey(const Key('markWatched')));
+      app.backend.offline = true;
+      await tester.tap(find.byKey(const Key('video-yt1')));
       await settle(tester);
 
       final queued = await app.store.pending('u1');
       expect(queued, hasLength(1));
       expect(queued.single.type, 'LESSON_PROGRESS');
 
+      app.online.add(false);
+      await settle(tester);
       app.backend.offline = false;
       app.online.add(true);
       await settle(tester);
@@ -190,7 +190,7 @@ void main() {
 
       await _menu(tester, 'f1', 'Open');
 
-      expect(find.text('No app on this phone can open this file.'), findsOneWidget);
+      expect(find.text('No app can open this file.'), findsOneWidget);
     });
 
     testWidgets('offline: the video gives way to a message, and saved files still open', (tester) async {
@@ -201,7 +201,7 @@ void main() {
       await _offline(tester, app);
 
       expect(find.byKey(const Key('video-yt1')), findsNothing);
-      expect(find.textContaining('Videos need an internet connection'), findsOneWidget);
+      expect(find.textContaining('Video needs internet'), findsOneWidget);
       await _menu(tester, 'f1', 'Open');
       expect(app.files.opened, ['/saved/f1.pdf']);
     });
@@ -212,7 +212,7 @@ void main() {
 
       await _offline(tester, app);
 
-      expect(find.textContaining('Connect to the internet to save this file.'), findsOneWidget);
+      expect(find.textContaining('Saving needs internet.'), findsOneWidget);
       await tester.tap(find.byKey(const Key('file-menu-f1')));
       await settle(tester);
       expect(find.text('Save on this phone'), findsNothing);

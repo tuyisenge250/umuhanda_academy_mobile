@@ -11,7 +11,8 @@ import 'exam_models.dart';
 ///
 /// The server reserves the attempts, picks the questions and signs a ticket for
 /// each exam. The phone stores them and, later, sends the answers. The phone
-/// never grants itself an exam and never grades one.
+/// never grants itself an exam and never scores one; in a chat exam it shows the
+/// right answer a question came with, once that question is answered.
 class OfflineExamService {
   const OfflineExamService({required this.api, required this.store});
 
@@ -62,7 +63,7 @@ class OfflineExamService {
     required String userId,
     required String ticketId,
     required Map<String, String> answers,
-    required int durationSec,
+    int? durationSec,
   }) => store.finishTicket(
     userId: userId,
     ticketId: ticketId,

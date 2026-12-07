@@ -18,11 +18,13 @@ class LocalStore {
 
   // ---- answers given so far ------------------------------------------------
 
+  /// Without a [style], the one already saved is kept.
   Future<void> saveDraft(
     String userId,
     String examId,
-    Map<String, String> answers,
-  ) => db
+    Map<String, String> answers, {
+    String? style,
+  }) => db
       .into(db.examDrafts)
       .insertOnConflictUpdate(
         ExamDraftsCompanion.insert(
@@ -30,8 +32,16 @@ class LocalStore {
           userId: userId,
           answersJson: jsonEncode(answers),
           updatedAt: _now(),
+          style: Value.absentIfNull(style),
         ),
       );
+
+  Future<String?> draftStyle(String userId, String examId) async =>
+      (await (db.select(db.examDrafts)..where(
+                (t) => t.attemptId.equals(examId) & t.userId.equals(userId),
+              ))
+              .getSingleOrNull())
+          ?.style;
 
   Future<Map<String, String>?> loadDraft(String userId, String examId) async {
     final row =
@@ -58,7 +68,8 @@ class LocalStore {
               ..where(
                 (t) =>
                     t.userId.equals(userId) &
-                    t.updatedAt.isBiggerOrEqualValue(since),
+                    // A timed exam is over after its 20 minutes; a chat waits.
+                    (t.updatedAt.isBiggerOrEqualValue(since) | t.style.equals('chat')),
               )
               ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
             .get();
@@ -142,7 +153,8 @@ class LocalStore {
     required String userId,
     required String ticketId,
     required Map<String, String> answers,
-    required int durationSec,
+    // Not known for a chat, which has no clock.
+    int? durationSec,
   }) => db.transaction(() async {
     final t = await ticket(userId, ticketId);
     if (t == null) throw StateError('unknown ticket');
@@ -167,7 +179,7 @@ class LocalStore {
         'ticketId': ticketId,
         'ticketToken': t.token,
         'answers': answers,
-        'durationSec': durationSec,
+        'durationSec': ?durationSec,
       },
     );
     await clearDraft(userId, ticketId);

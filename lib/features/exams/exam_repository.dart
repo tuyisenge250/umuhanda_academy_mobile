@@ -12,11 +12,12 @@ class ExamRepository {
 
   /// Spends one attempt. Sending the same [idempotencyKey] again returns the
   /// same exam without spending another, so a retry after a dropped connection
-  /// is safe.
-  Future<ExamSession> start({required String idempotencyKey}) async {
+  /// is safe. An [untimed] exam (the chat) has no deadline.
+  Future<ExamSession> start({required String idempotencyKey, bool untimed = false}) async {
     final data = await _api.post(
       'v1/examinations/attempts',
       headers: {'Idempotency-Key': idempotencyKey},
+      body: untimed ? {'untimed': true} : null,
     );
     return ExamSession.fromAttempt(data);
   }
@@ -25,8 +26,8 @@ class ExamRepository {
     await _api.get('v1/examinations/attempts/${Uri.encodeComponent(attemptId)}'),
   );
 
-  /// Shows one question's explanation, which makes that answer final. Asking
-  /// again returns the first choice.
+  /// For a chat exam: shows one question's right answer, which makes the
+  /// student's answer final. Asking again returns the first choice.
   Future<RevealedAnswer> reveal({
     required String attemptId,
     required String questionId,
@@ -42,11 +43,11 @@ class ExamRepository {
   Future<ExamResult> submit({
     required String attemptId,
     required Map<String, String> answers,
-    required int durationSec,
+    int? durationSec,
   }) async => ExamResult.fromJson(
     await _api.post(
       'v1/examinations/attempts/${Uri.encodeComponent(attemptId)}/submit',
-      body: {'answers': answers, 'durationSec': durationSec},
+      body: {'answers': answers, 'durationSec': ?durationSec},
     ),
   );
 

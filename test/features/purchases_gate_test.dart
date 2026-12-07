@@ -16,7 +16,7 @@ void main() {
       expect(find.text('TEST DAY'), findsOneWidget);
       expect(find.byKey(const Key('buy-p1')), findsNothing);
       expect(find.text('Buy now'), findsNothing);
-      expect(find.textContaining('managed on our website'), findsOneWidget);
+      expect(find.textContaining('Manage plans on our website'), findsOneWidget);
     });
 
     testWidgets('a signed-in student sees no "buy or renew" button', (
@@ -60,6 +60,6 @@ void main() {
     await scrollAndTap(tester, find.byKey(const Key('landingExams')));
 
     expect(find.byKey(const Key('buy-p1')), findsOneWidget);
-    expect(find.textContaining('managed on our website'), findsNothing);
+    expect(find.textContaining('Manage plans on our website'), findsNothing);
   });
 }

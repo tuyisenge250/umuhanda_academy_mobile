@@ -26,7 +26,7 @@ void main() {
     await pumpApp(tester, saved: _english, token: fakeToken(), backend: backend);
 
     expect(find.text('Please update the app'), findsOneWidget);
-    expect(find.textContaining('no longer supported'), findsOneWidget);
+    expect(find.textContaining('Update the app on Google Play'), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing, reason: 'nothing behind it is reachable');
     expect(find.text('TEST STUDENT'), findsNothing);
   });

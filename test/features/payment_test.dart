@@ -147,7 +147,7 @@ void main() {
 
     // Not paid yet: the server says no, and the app does not claim otherwise.
     await _tapText(tester, 'I have paid');
-    expect(find.textContaining('No payment received yet'), findsOneWidget);
+    expect(find.textContaining('Not received yet'), findsOneWidget);
     expect(find.text('Payment received'), findsNothing);
     expect(app.tokens.session, isNull);
     final asked = app.backend.requestsTo('v1/payments/claim').single;
@@ -170,7 +170,7 @@ void main() {
     expect(app.tokens.session, isNotNull);
     expect(app.tokens.session!.refreshToken, 'refresh-1');
     // They are told where their password is, for next time.
-    expect(find.textContaining('We sent your password to 0780000000'), findsOneWidget);
+    expect(find.textContaining('Password sent to 0780000000'), findsOneWidget);
 
     await _tapText(tester, 'Go to exams');
     expect(selectedTab(tester), examsTab);
@@ -199,7 +199,7 @@ void main() {
     expect(find.text('Payment received'), findsOneWidget);
     expect(
       find.text(
-        'We sent a new password to your phone by SMS. Log in with it to see your access.',
+        'New password sent by SMS. Log in.',
       ),
       findsOneWidget,
     );
@@ -225,7 +225,7 @@ void main() {
     await _tapText(tester, 'I have paid');
 
     expect(
-      find.text('The server had a problem. Try again later.'),
+      find.text('Server problem. Try later.'),
       findsOneWidget,
     );
     expect(find.text(_code), findsOneWidget);
@@ -237,8 +237,8 @@ void main() {
 
     await _fillDetails(tester, phone: '0730000000', name: '');
 
-    expect(find.textContaining('Enter an MTN number'), findsOneWidget);
-    expect(find.textContaining('Enter the name on'), findsOneWidget);
+    expect(find.textContaining('MTN: 10 digits'), findsOneWidget);
+    expect(find.textContaining('Enter your MoMo name'), findsOneWidget);
     expect(app.backend.requestsTo('payments/checkout'), isEmpty);
   });
 
@@ -251,7 +251,7 @@ void main() {
     await _fillDetails(tester);
 
     expect(
-      find.text('The server had a problem. Try again later.'),
+      find.text('Server problem. Try later.'),
       findsOneWidget,
     );
     expect(find.text(_code), findsNothing);
@@ -270,7 +270,7 @@ void main() {
 
     expect(
       find.text(
-        'This is not available on the server yet. Please try again later.',
+        'Not available yet. Try later.',
       ),
       findsOneWidget,
     );
@@ -307,7 +307,7 @@ void main() {
     await _tapText(tester, 'Continue');
     await _tapText(tester, 'I have paid');
 
-    expect(find.textContaining('No payment received yet'), findsOneWidget);
+    expect(find.textContaining('Not received yet'), findsOneWidget);
     expect(find.text('Payment received'), findsNothing);
 
     final balancesBefore = app.backend.requestsTo('v1/entitlements').length;
@@ -350,7 +350,7 @@ void main() {
     await _tapText(tester, 'I have paid');
 
     expect(
-      find.text('Check your internet connection and try again.'),
+      find.text('Check your internet.'),
       findsOneWidget,
     );
     expect(find.text('Payment received'), findsNothing);
@@ -370,7 +370,7 @@ void main() {
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
 
-    expect(find.textContaining('MoMo needs an MTN number'), findsOneWidget);
+    expect(find.textContaining('MoMo needs 078 or 079'), findsOneWidget);
     expect(find.text('Continue'), findsNothing);
   });
 
@@ -410,11 +410,11 @@ void main() {
     );
     expect(find.text('Paiement reçu'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.textContaining('Nous avons envoyé votre mot de passe'),
+      find.textContaining('Mot de passe envoyé au'),
       300,
       scrollable: find.byType(Scrollable).hitTestable().first,
     );
-    expect(find.textContaining('Nous avons envoyé votre mot de passe'), findsOneWidget);
+    expect(find.textContaining('Mot de passe envoyé au'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

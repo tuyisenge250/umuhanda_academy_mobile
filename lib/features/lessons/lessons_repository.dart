@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_client.dart';
 
-enum LessonStatus { locked, notStarted, inProgress, completed }
-
 /// One entry of `GET lessons`.
 class Lesson {
   const Lesson({
@@ -49,11 +47,8 @@ class Lesson {
   final String? categoryName;
   final String? thumbnailUrl;
 
-  LessonStatus get status {
-    if (!accessible) return LessonStatus.locked;
-    if (quizPassed) return LessonStatus.completed;
-    return videoWatched ? LessonStatus.inProgress : LessonStatus.notStarted;
-  }
+  /// Watched to the end here, or finished on the website by passing its quiz.
+  bool get done => videoWatched || quizPassed;
 }
 
 class LessonsRepository {

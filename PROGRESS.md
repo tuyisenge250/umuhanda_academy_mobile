@@ -8,11 +8,27 @@ The app starts a checkout first, so the server knows which plan is being bought.
 As on the website, paying signs a new student in, and every payment sends the student a new password by SMS. Purchasing is on by
 default; `--dart-define=PURCHASES_ENABLED=false` makes a sign-in-only build.
 
-Answer explanations: when a student's plan includes them (an administrator
-switches this on per plan), choosing an answer in an online exam shows the
-explanation and makes that answer final. The review after any exam shows them
-too. Offline exams show them only in the review, once the answers are sent: the
-phone never holds them beforehand. **Not tried on a phone yet.**
+Two ways to take an exam, chosen when it is opened (online and offline). The
+choice is remembered, so a resumed exam stays the same way.
+
+- **Exam** (listed first): 20 minutes; answer everything, then see the answers
+  after submitting. Offline, they appear once the exam has been sent.
+- **Chat** (second): one question at a time as messages, **no time limit**; the right
+  answer comes back as soon as the student answers, and that answer is final. An
+  unfinished chat stays resumable; an offline one must still be finished before its
+  saved exam expires.
+
+Before an exam starts, "Ready for the exam?" lists its conditions (the website's
+instructions; the chat has its own). No attempt is spent until Start. A resumed
+exam does not ask again. The app's wording is kept short (owner's request).
+
+Explanations are shown to every student, whatever their plan: in the chat reply and
+in the review, short at first with the detail behind "See more". Emoji in the saved text are not shown, and the new screens
+have no decorative icons (owner's request). Offline packs carry
+every right answer (the chat needs them), so the answers are on the phone before the
+exam is taken; the server still does the grading. Offline exams downloaded earlier
+can only be taken the "Exam" way: get new ones to chat.
+**Not tried on a phone yet.**
 
 ## Phases
 
@@ -77,6 +93,11 @@ phone never holds them beforehand. **Not tried on a phone yet.**
   twice, and shows the student what the server refused.
 - Lesson screen: video (YouTube), description, study files that can be saved,
   opened and removed, watched progress through the same queue.
+- Lessons are a path (owner asked for it to work like Duolingo): within a category
+  only the next lesson is open, and it opens when the video before it has played to
+  the end. There is no "mark as watched" button. A lesson outside the plan is never
+  waited for. Visitors are not held in line. This is the app's rule only: the server
+  and website do not enforce it. Skipping to the end of a video still counts.
 - My plan and payments (read only), my phones, notifications, update gate, offline
   banner, warning on log out when something is unsent.
 
@@ -84,7 +105,7 @@ phone never holds them beforehand. **Not tried on a phone yet.**
 
 | Endpoint | Used by | Checked live |
 |----------|---------|:---:|
-| `POST v1/examinations/attempts/{id}/reveal` | Answer explanation in an exam | no |
+| `POST v1/examinations/attempts/{id}/reveal` | The reply in a chat exam | no |
 | `GET plans?locale=` | Plans, payment | yes |
 | `GET lessons?locale=` | Lessons | yes, as a guest |
 | `GET lessons/{id}` | Lesson screen | no |
@@ -110,9 +131,9 @@ A signed-in student starts on the Exams tab, after logging in and when the app o
 
 ## Tests
 
-`flutter analyze`: no issues. `flutter test`: **271 passed**. They cover the session
+`flutter analyze`: no issues. `flutter test`: **292 passed**. They cover the session
 and refresh rules, sign-in, the device limit, recovery, sign-out, my phones, plan,
-notifications, the update gate, the exam flow online and offline, the send queue
+notifications, the update gate, both ways of taking an exam, online and offline, the send queue
 against a simulated server, the local database, the lesson screen, saved files,
 black text on every screen, and small screens with large text.
 

@@ -16,15 +16,16 @@ import '../../core/widgets/boxes.dart';
 import '../../core/widgets/failure_text.dart';
 import '../../l10n/app_localizations.dart';
 import '../authentication/auth_controller.dart';
-import 'answer_widgets.dart';
+import 'exam_chat_view.dart';
 import 'exam_image.dart';
 import 'exam_models.dart';
 import 'exam_repository.dart';
 import 'offline_exam_service.dart';
 
-/// An open exam, online or offline. Answers are saved on the phone as they are
-/// given, so closing the app loses nothing. The clock is shown for the student;
-/// online, the server enforces its own deadline.
+/// An open exam, online or offline, taken as a chat or with the answers at the
+/// end (see [ExamStyle]). Answers are saved on the phone as they are given, so
+/// closing the app loses nothing. A timed exam shows its clock; online, the
+/// server enforces its own deadline. A chat has none.
 class ExamRunScreen extends ConsumerStatefulWidget {
   const ExamRunScreen({required this.session, super.key});
 
@@ -37,12 +38,13 @@ class ExamRunScreen extends ConsumerStatefulWidget {
 class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
   final Map<String, String> _answers = {};
 
-  // Explanations: questions that offer one, those already shown (their answer
-  // is final), those being fetched, and failures worth retrying.
-  late final Set<String> _described = {..._session.described};
+  // Chat only: the answers shown (each is final), whether the current one is
+  // being checked, and why that last failed.
   final Map<String, RevealedAnswer> _revealed = {};
-  final Set<String> _revealing = {};
-  final Map<String, Object> _revealErrors = {};
+  bool _checking = false;
+  Object? _checkError;
+
+  /// The question on screen; in a chat, the one being asked.
   int _index = 0;
   late Duration _remaining;
   Timer? _ticker;
@@ -51,6 +53,7 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
   Object? _error;
 
   ExamSession get _session => widget.session;
+  bool get _chat => _session.style == ExamStyle.chat;
   String? get _userId => ref.read(currentUserIdProvider);
 
   @override
@@ -61,8 +64,11 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
       _revealed[shown.questionId] = shown;
       _answers[shown.questionId] = shown.selectedOptionId;
     }
+    if (_chat) _index = _firstOpen();
     _restoreAnswers();
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    if (_session.timed) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    }
   }
 
   @override
@@ -81,6 +87,11 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
         for (final entry in saved.entries) {
           _answers.putIfAbsent(entry.key, () => entry.value);
         }
+        if (_chat) {
+          // Offline, an answered question was already shown, so it stays final.
+          _showHeld();
+          _index = _firstOpen();
+        }
       });
     }
   }
@@ -92,24 +103,48 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
     if (left == Duration.zero && !_submitting) _submit(timeUp: true);
   }
 
+  /// The first question not answered yet, or the last one when all are.
+  int _firstOpen() {
+    final i = _session.questions.indexWhere((q) => !_revealed.containsKey(q.id));
+    return i < 0 ? _session.questions.length - 1 : i;
+  }
+
   void _choose(ExamQuestion question, ExamOption option) {
-    if (_revealed.containsKey(question.id) || _revealing.contains(question.id)) return;
-    setState(() => _answers[question.id] = option.id);
+    if (_submitting) return;
+    if (_chat && (_checking || _revealed.containsKey(question.id))) return;
+    setState(() {
+      _answers[question.id] = option.id;
+      _checkError = null;
+      // Offline the phone holds the right answer.
+      if (_chat) _showHeld();
+    });
     _saveDraft();
-    if (_described.contains(question.id)) unawaited(_reveal(question.id, option.id));
+    // Online the server holds it, and records this answer as final.
+    if (_chat && _session.mode == ExamMode.online) {
+      unawaited(_check(question.id, option.id));
+    }
+  }
+
+  /// Offline chat: shows what the phone holds for each answered question.
+  void _showHeld() {
+    for (final question in _session.questions) {
+      final chosen = _answers[question.id];
+      if (chosen == null) continue;
+      final shown = question.shownFor(chosen);
+      if (shown != null) _revealed.putIfAbsent(question.id, () => shown);
+    }
   }
 
   void _saveDraft() {
     final userId = _userId;
     if (userId == null || _finished) return;
-    unawaited(ref.read(localStoreProvider).saveDraft(userId, _session.id, _answers));
+    unawaited(
+      ref.read(localStoreProvider).saveDraft(userId, _session.id, _answers, style: _session.style.name),
+    );
   }
 
-  Future<void> _reveal(String questionId, String optionId) async {
-    setState(() {
-      _revealing.add(questionId);
-      _revealErrors.remove(questionId);
-    });
+  Future<void> _check(String questionId, String optionId) async {
+    setState(() => _checking = true);
     try {
       final shown = await ref.read(examRepositoryProvider).reveal(
         attemptId: _session.id,
@@ -124,23 +159,30 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
       });
       _saveDraft();
     } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        // The plan or the question changed meanwhile: there is nothing to show.
-        if (error is AppFailure &&
-            (error.code == 'DESCRIPTION_NOT_ALLOWED' || error.code == 'NO_DESCRIPTION')) {
-          _described.remove(questionId);
-        } else {
-          _revealErrors[questionId] = error;
-        }
-      });
+      if (mounted) setState(() => _checkError = error);
     } finally {
-      if (mounted) setState(() => _revealing.remove(questionId));
+      if (mounted) setState(() => _checking = false);
     }
   }
 
-  int get _elapsedSeconds =>
-      (_session.durationSec - _remaining.inSeconds).clamp(0, _session.durationSec);
+  void _next() => setState(() {
+    _index++;
+    _checkError = null;
+  });
+
+  /// A chat with every question answered has nothing left to confirm.
+  void _finishChat() {
+    if (_revealed.length >= _session.questions.length) {
+      _submit();
+    } else {
+      _confirmFinish();
+    }
+  }
+
+  /// Measured by the clock, so unknown without one.
+  int? get _elapsedSeconds => _session.timed
+      ? (_session.durationSec - _remaining.inSeconds).clamp(0, _session.durationSec)
+      : null;
 
   Future<void> _confirmFinish() async {
     final l10n = AppLocalizations.of(context);
@@ -224,7 +266,7 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.examLeaveTitle),
-        content: Text(l10n.examLeaveBody),
+        content: Text(_session.timed ? l10n.examLeaveBody : l10n.chatLeaveBody),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.examKeepGoing)),
           TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.examLeave)),
@@ -278,13 +320,9 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final questions = _session.questions;
-    final question = questions[_index];
-    final last = _index == questions.length - 1;
     final low = _remaining.inSeconds <= 60;
-    final shown = _revealed[question.id];
-    final chosenId = _answers[question.id];
-    final offersExplanation = _described.contains(question.id);
-    final revealError = _revealErrors[question.id];
+    // In a chat the last reply brings its own Finish button.
+    final chatDone = _chat && _index == questions.length - 1 && _revealed.containsKey(questions[_index].id);
 
     return PopScope(
       canPop: _finished,
@@ -296,142 +334,149 @@ class _ExamRunScreenState extends ConsumerState<ExamRunScreen> {
           automaticallyImplyLeading: false,
           title: Text(l10n.examQuestionOf(_index + 1, questions.length)),
           actions: [
-            IconButton(
-              tooltip: l10n.examQuestionList,
-              onPressed: _showQuestionList,
-              icon: const Icon(Icons.grid_view_rounded),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.lg),
-              child: Center(
-                child: Semantics(
-                  label: l10n.examTimeLeft(formatCountdown(_remaining)),
-                  child: Text(
-                    formatCountdown(_remaining),
-                    style: text.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      decoration: low ? TextDecoration.underline : null,
-                      decorationColor: AppColors.orange,
-                      decorationThickness: 3,
+            if (!_chat)
+              IconButton(
+                tooltip: l10n.examQuestionList,
+                onPressed: _showQuestionList,
+                icon: const Icon(Icons.grid_view_rounded),
+              )
+            else if (!chatDone)
+              TextButton(
+                key: const Key('chatEnd'),
+                onPressed: _submitting ? null : _finishChat,
+                child: Text(l10n.examFinish),
+              ),
+            if (_session.timed)
+              Padding(
+                padding: const EdgeInsets.only(left: AppSpacing.sm, right: AppSpacing.lg),
+                child: Center(
+                  child: Semantics(
+                    label: l10n.examTimeLeft(formatCountdown(_remaining)),
+                    child: Text(
+                      formatCountdown(_remaining),
+                      style: text.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        decoration: low ? TextDecoration.underline : null,
+                        decorationColor: AppColors.orange,
+                        decorationThickness: 3,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
+              )
+            else
+              const SizedBox(width: AppSpacing.sm),
           ],
         ),
         body: SafeArea(
           child: Column(
             children: [
               LinearProgressIndicator(value: (_index + 1) / questions.length),
-              Expanded(
-                child: PageBody(
-                  // A new question starts at the top.
-                  key: ValueKey(question.id),
-                  children: [
-                    Text(question.text, style: text.titleLarge),
-                    if (question.imagePath != null) ...[
-                      const SizedBox(height: AppSpacing.lg),
-                      SizedBox(height: 180, child: ExamImage(question.imagePath!)),
-                    ],
-                    const SizedBox(height: AppSpacing.xl),
-                    if (shown != null) ...[
-                      for (final option in question.options)
-                        AnswerOptionRow(
-                          text: option.text,
-                          isCorrect: option.id == shown.correctOptionId,
-                          isChosen: option.id == shown.selectedOptionId,
-                        ),
-                      const SizedBox(height: AppSpacing.md),
-                      ExplanationBox(shown.description),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(l10n.explanationFinal, style: text.bodyMedium),
-                    ] else ...[
-                      // Said before the tap, because the tap cannot be undone.
-                      if (offersExplanation && chosenId == null) ...[
-                        Text(l10n.explanationWarning, style: text.bodyMedium),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
-                      RadioGroup<String>(
-                        groupValue: chosenId,
-                        onChanged: (id) {
-                          if (id == null || _submitting) return;
-                          _choose(question, question.options.firstWhere((o) => o.id == id));
-                        },
-                        child: Column(
-                          children: [
-                            for (final option in question.options)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                                child: SurfaceBox(
-                                  padding: EdgeInsets.zero,
-                                  child: RadioListTile<String>(
-                                    key: Key('option-${option.id}'),
-                                    value: option.id,
-                                    title: Text(option.text),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                      if (_revealing.contains(question.id))
-                        LinearProgressIndicator(semanticsLabel: l10n.explanationLoading)
-                      else if (offersExplanation && chosenId != null) ...[
-                        // Not shown yet: it failed, or the answer was given earlier.
-                        if (revealError != null) ...[
-                          NoticeBox(_message(l10n, revealError), icon: Icons.error_outline),
-                          const SizedBox(height: AppSpacing.md),
-                        ],
-                        OutlinedButton(
-                          key: const Key('showExplanation'),
-                          onPressed: () => _reveal(question.id, chosenId),
-                          child: Text(l10n.explanationShow),
-                        ),
-                      ],
-                    ],
-                    if (_error != null) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      NoticeBox(_message(l10n, _error!), icon: Icons.error_outline),
-                    ],
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _index == 0 || _submitting ? null : () => setState(() => _index--),
-                        child: Text(l10n.examPrevious),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: FilledButton(
-                        key: Key(last ? 'examFinish' : 'examNext'),
-                        onPressed: _submitting
-                            ? null
-                            : last
-                            ? _confirmFinish
-                            : () => setState(() => _index++),
-                        child: _submitting
-                            ? const SizedBox.square(
-                                dimension: 22,
-                                child: CircularProgressIndicator(strokeWidth: 2.5),
-                              )
-                            : Text(last ? l10n.examFinish : l10n.examNext),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              if (_chat)
+                Expanded(
+                  child: ExamChatView(
+                    questions: questions,
+                    current: _index,
+                    // Copies, so that the view can tell what has changed.
+                    answers: Map.of(_answers),
+                    revealed: Map.of(_revealed),
+                    checking: _checking,
+                    checkError: _checkError == null ? null : _message(l10n, _checkError!),
+                    submitting: _submitting,
+                    submitError: _error == null ? null : _message(l10n, _error!),
+                    onChoose: _choose,
+                    onNext: _next,
+                    onFinish: _finishChat,
+                  ),
+                )
+              else
+                ..._page(context),
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// One question to a page; no answers are shown until the exam is submitted.
+  List<Widget> _page(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final question = _session.questions[_index];
+    final last = _index == _session.questions.length - 1;
+    return [
+      Expanded(
+        child: PageBody(
+          // A new question starts at the top.
+          key: ValueKey(question.id),
+          children: [
+            Text(question.text, style: text.titleLarge),
+            if (question.imagePath != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              SizedBox(height: 180, child: ExamImage(question.imagePath!)),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            RadioGroup<String>(
+              groupValue: _answers[question.id],
+              onChanged: (id) {
+                if (id == null) return;
+                _choose(question, question.options.firstWhere((o) => o.id == id));
+              },
+              child: Column(
+                children: [
+                  for (final option in question.options)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: SurfaceBox(
+                        padding: EdgeInsets.zero,
+                        child: RadioListTile<String>(
+                          key: Key('option-${option.id}'),
+                          value: option.id,
+                          title: Text(option.text),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: AppSpacing.md),
+              NoticeBox(_message(l10n, _error!), icon: Icons.error_outline),
+            ],
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Row(
+          children: [
+            Expanded(
+              child: OutlinedButton(
+                onPressed: _index == 0 || _submitting ? null : () => setState(() => _index--),
+                child: Text(l10n.examPrevious),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: FilledButton(
+                key: Key(last ? 'examFinish' : 'examNext'),
+                onPressed: _submitting
+                    ? null
+                    : last
+                    ? _confirmFinish
+                    : () => setState(() => _index++),
+                child: _submitting
+                    ? const SizedBox.square(
+                        dimension: 22,
+                        child: CircularProgressIndicator(strokeWidth: 2.5),
+                      )
+                    : Text(last ? l10n.examFinish : l10n.examNext),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
   }
 
   String _message(AppLocalizations l10n, Object error) {

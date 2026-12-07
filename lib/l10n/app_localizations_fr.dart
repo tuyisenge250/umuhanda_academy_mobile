@@ -42,8 +42,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get welcomeBack => 'Bon retour';
 
   @override
-  String get signInHint =>
-      'Connectez-vous avec le numéro de téléphone de votre compte.';
+  String get signInHint => 'Le numéro de votre compte.';
 
   @override
   String get phoneLabel => 'Numéro de téléphone';
@@ -52,15 +51,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get phoneRequired => 'Entrez votre numéro de téléphone.';
 
   @override
-  String get phoneInvalid =>
-      'Entrez un numéro à 10 chiffres commençant par 073, 078 ou 079.';
+  String get phoneInvalid => '10 chiffres : 073, 078 ou 079.';
 
   @override
   String get passwordLabel => 'Mot de passe';
 
   @override
-  String get passwordHint =>
-      'Celui reçu par SMS, ou celui que vous avez choisi';
+  String get passwordHint => 'Reçu par SMS, ou le vôtre';
 
   @override
   String get passwordRequired => 'Entrez votre mot de passe.';
@@ -72,8 +69,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get hidePassword => 'Masquer le mot de passe';
 
   @override
-  String get passwordBySms =>
-      'Après votre paiement, nous envoyons votre mot de passe par SMS.';
+  String get passwordBySms => 'Mot de passe par SMS après paiement.';
 
   @override
   String forgotPassword(String phone) {
@@ -92,22 +88,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorWrongPassword => 'Mot de passe incorrect. Réessayez.';
 
   @override
-  String get errorTooManyAttempts =>
-      'Trop de tentatives. Attendez une minute, puis réessayez.';
+  String get errorTooManyAttempts => 'Trop d\'essais. Attendez une minute.';
 
   @override
-  String get errorOffline => 'Vérifiez votre connexion internet et réessayez.';
+  String get errorOffline => 'Vérifiez internet.';
 
   @override
-  String get errorServer =>
-      'Le serveur a rencontré un problème. Réessayez plus tard.';
+  String get errorServer => 'Problème serveur. Réessayez plus tard.';
 
   @override
   String get errorGeneric => 'Une erreur s\'est produite. Veuillez réessayer.';
 
   @override
-  String get errorDeviceClock =>
-      'Vérifiez la date et l\'heure de votre téléphone, puis réessayez.';
+  String get errorDeviceClock => 'Vérifiez la date et l\'heure.';
 
   @override
   String get tryAgain => 'Réessayer';
@@ -180,8 +173,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noExamsTitle => 'Aucun examen pour le moment';
 
   @override
-  String get noExamsMessage =>
-      'Vos résultats s\'affichent ici après votre premier examen.';
+  String get noExamsMessage => 'Pas encore de résultats.';
 
   @override
   String get passed => 'Réussi';
@@ -210,9 +202,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get statusNotStarted => 'Pas commencé';
 
   @override
-  String get statusInProgress => 'En cours';
-
-  @override
   String get statusCompleted => 'Terminé';
 
   @override
@@ -222,12 +211,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lockedTitle => 'Ce cours est verrouillé';
 
   @override
-  String get lockedMessage =>
-      'Votre formule n\'inclut pas ce cours, ou elle a expiré.';
+  String get lockedMessage => 'Hors formule, ou expirée.';
 
   @override
-  String get lockedGuestMessage =>
-      'Connectez-vous pour voir si votre formule inclut ce cours.';
+  String get lockedGuestMessage => 'Connectez-vous pour vérifier.';
 
   @override
   String get playerComingTitle => 'Lecteur de cours pas encore disponible';
@@ -240,8 +227,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get heroTitle => 'Préparez-vous à passer l\'examen provisoire.';
 
   @override
-  String get heroDesc =>
-      'Entraînez-vous sur 20 questions en 20 minutes et apprenez le code de la route.';
+  String get heroDesc => '20 questions, 20 minutes. Apprenez le code.';
 
   @override
   String get faqTitle => 'Questions';
@@ -326,21 +312,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get payPhoneLabel => 'Numéro MTN utilisé pour payer';
 
   @override
-  String get payPhoneInvalid =>
-      'Entrez un numéro MTN : 10 chiffres commençant par 078 ou 079.';
+  String get payPhoneInvalid => 'MTN : 10 chiffres, 078 ou 079.';
 
   @override
   String get momoNameLabel => 'Nom sur votre compte MoMo';
 
   @override
-  String get momoNameRequired => 'Entrez le nom de votre compte MoMo.';
+  String get momoNameRequired => 'Entrez votre nom MoMo.';
 
   @override
   String get payingForAccount => 'Paiement pour votre compte';
 
   @override
   String mtnRequired(String phone) {
-    return 'MoMo nécessite un numéro MTN (078 ou 079), mais votre compte en utilise un autre. Appelez le $phone.';
+    return 'MoMo exige 078 ou 079. Appelez le $phone.';
   }
 
   @override
@@ -355,8 +340,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openDialer => 'Ouvrir le clavier téléphonique';
 
   @override
-  String get dialerFailed =>
-      'Le clavier ne s\'est pas ouvert. Copiez le code et composez-le.';
+  String get dialerFailed => 'Clavier non ouvert. Copiez le code.';
 
   @override
   String get copyCode => 'Copier le code';
@@ -381,7 +365,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String notReceived(String phone) {
-    return 'Aucun paiement reçu pour le moment. Attendez environ 30 secondes et réessayez. Si vous avez été débité, appelez le $phone.';
+    return 'Pas encore reçu. Réessayez dans 30 secondes. Débité ? Appelez le $phone.';
   }
 
   @override
@@ -417,15 +401,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get examPassMark => 'Pour réussir';
 
   @override
-  String get examRuleOneAnswer => 'Chaque question a une seule bonne réponse.';
+  String get examRuleOneAnswer => 'Une seule bonne réponse';
 
   @override
-  String get examRuleChange =>
-      'Vous pouvez modifier vos réponses avant d\'envoyer.';
+  String get examRuleChange => 'Modifiable avant l\'envoi';
 
   @override
-  String get examRuleSubmit =>
-      'Après l\'envoi, vos réponses ne peuvent plus être modifiées.';
+  String get examRuleSubmit => 'Aucun changement après l\'envoi';
 
   @override
   String get examInAppSoon =>
@@ -449,23 +431,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorInvalidCredentials => 'Numéro ou mot de passe incorrect.';
 
   @override
-  String get errorAccountDisabled =>
-      'Ce compte n\'est pas actif. Contactez le support.';
+  String get errorAccountDisabled => 'Compte inactif. Contactez le support.';
 
   @override
-  String get errorDeviceBlocked =>
-      'Ce téléphone est bloqué. Contactez le support.';
+  String get errorDeviceBlocked => 'Téléphone bloqué. Contactez le support.';
 
   @override
-  String get errorPurchasesNotAvailable =>
-      'L\'achat n\'est pas encore disponible dans l\'application. Les offres se gèrent sur notre site.';
+  String get errorPurchasesNotAvailable => 'Achetez sur notre site.';
 
   @override
   String get deviceLimitTitle => 'Trop de téléphones';
 
   @override
-  String get deviceLimitBody =>
-      'Votre compte est connecté sur le nombre maximum de téléphones. Choisissez-en un à retirer, puis connectez-vous sur celui-ci.';
+  String get deviceLimitBody => 'Trop de téléphones. Retirez-en un.';
 
   @override
   String get deviceRemoveAndLogIn => 'Retirer et se connecter';
@@ -485,15 +463,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recoverTitle => 'Réinitialiser le mot de passe';
 
   @override
-  String get recoverIntro =>
-      'Entrez votre numéro. Nous vous enverrons un code à 6 chiffres par SMS.';
+  String get recoverIntro => 'Nous envoyons un code par SMS.';
 
   @override
   String get recoverSend => 'Envoyer le code';
 
   @override
   String recoverCodeSent(String phone) {
-    return 'Nous avons envoyé un code au $phone. Il ne sert qu\'une fois et expire dans 10 minutes.';
+    return 'Code envoyé au $phone. Valable 10 minutes.';
   }
 
   @override
@@ -509,8 +486,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recoverSave => 'Enregistrer';
 
   @override
-  String get recoverDone =>
-      'Mot de passe enregistré. Connectez-vous avec le nouveau.';
+  String get recoverDone => 'Mot de passe enregistré. Connectez-vous.';
 
   @override
   String get recoverBackToLogin => 'Retour à la connexion';
@@ -519,17 +495,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get errorCodeInvalid => 'Ce code n\'est pas correct.';
 
   @override
-  String get errorCodeExpired => 'Ce code a expiré. Demandez-en un nouveau.';
+  String get errorCodeExpired => 'Code expiré. Demandez-en un autre.';
 
   @override
-  String get errorCodeLocked =>
-      'Trop de codes erronés. Demandez-en un nouveau.';
+  String get errorCodeLocked => 'Trop d\'erreurs. Demandez un autre code.';
 
   @override
   String get errorWeakPassword => 'Utilisez au moins 8 caractères.';
 
   @override
-  String get errorWaitMoment => 'Patientez un instant avant de redemander.';
+  String get errorWaitMoment => 'Patientez un instant.';
 
   @override
   String get codeRequired => 'Entrez le code à 6 chiffres.';
@@ -538,8 +513,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get devicesTitle => 'Mes téléphones';
 
   @override
-  String get devicesIntro =>
-      'Ces téléphones sont connectés à votre compte. Retirez ceux que vous n\'utilisez pas ou ne reconnaissez pas.';
+  String get devicesIntro => 'Retirez les téléphones inutilisés.';
 
   @override
   String get deviceThisPhone => 'Ce téléphone';
@@ -548,8 +522,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deviceRemove => 'Retirer';
 
   @override
-  String get deviceRemoveConfirm =>
-      'Retirer ce téléphone ? Il sera déconnecté.';
+  String get deviceRemoveConfirm => 'Retirer et déconnecter ce téléphone ?';
 
   @override
   String get devicesEmpty => 'Aucun téléphone trouvé.';
@@ -592,8 +565,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get manageOnWebsite =>
-      'Les offres et paiements se gèrent sur notre site. Votre offre apparaît ici après paiement.';
+  String get manageOnWebsite => 'Gérez vos offres sur notre site.';
 
   @override
   String get notificationsTitle => 'Notifications';
@@ -634,8 +606,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updateRequiredTitle => 'Mettez à jour l\'application';
 
   @override
-  String get updateRequiredBody =>
-      'Cette version n\'est plus prise en charge. Mettez à jour Umuhanda Academy depuis Google Play pour continuer.';
+  String get updateRequiredBody => 'Mettez à jour sur Google Play.';
 
   @override
   String get navMyPlan => 'Mon offre et mes paiements';
@@ -655,22 +626,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noExamAttempts => 'Vous n\'avez aucune tentative d\'examen.';
 
   @override
-  String get examHubIntro =>
-      '20 questions, 20 minutes. Il faut 12 bonnes réponses pour réussir.';
+  String get examHubIntro => '20 questions. Réussite : 12.';
 
   @override
   String get examStart => 'Commencer l\'examen';
 
   @override
-  String get examStartNeedsAttempts =>
-      'Vous n\'avez plus de tentatives. Les offres se gèrent sur notre site.';
+  String get examStartNeedsAttempts => 'Plus de tentatives. Voir les offres.';
 
   @override
   String get examStartNeedsSignIn => 'Connectez-vous pour passer un examen.';
 
   @override
-  String get examStartNeedsInternet =>
-      'Démarrer un examen nécessite une connexion internet.';
+  String get examStartNeedsInternet => 'Internet requis.';
 
   @override
   String get examResume => 'Reprendre votre examen';
@@ -682,7 +650,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get examHistoryEmpty => 'Aucun examen passé.';
 
   @override
-  String get examAttemptsNote => 'Démarrer un examen utilise une tentative.';
+  String get examAttemptsNote => 'Utilise une tentative.';
 
   @override
   String examQuestionOf(int n, int total) {
@@ -708,7 +676,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String examSubmitBody(int answered, int total) {
-    return '$answered réponses sur $total. Vous ne pourrez plus les modifier.';
+    return '$answered sur $total. Définitif.';
   }
 
   @override
@@ -730,18 +698,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get examLeaveTitle => 'Quitter l\'examen ?';
 
   @override
-  String get examLeaveBody =>
-      'Vos réponses sont enregistrées sur ce téléphone et le temps continue. Vous pouvez revenir depuis la page Examens.';
+  String get examLeaveBody => 'Enregistré. Le temps continue.';
 
   @override
   String get examLeave => 'Quitter';
 
   @override
-  String get errorExamAccessDenied =>
-      'Vous n\'avez plus de tentatives, ou votre accès a pris fin.';
+  String get errorExamAccessDenied => 'Plus de tentatives, ou accès expiré.';
 
   @override
-  String get errorExamExpired => 'Le temps de cet examen est écoulé.';
+  String get errorExamExpired => 'Temps écoulé.';
 
   @override
   String get errorExamClosed => 'Cet examen est déjà terminé.';
@@ -785,31 +751,85 @@ class AppLocalizationsFr extends AppLocalizations {
   String get explanationTitle => 'Explication';
 
   @override
-  String get explanationWarning =>
-      'Choisir une réponse affiche l\'explication. Vous ne pourrez plus la changer.';
+  String get styleTitle => 'Choisissez';
 
   @override
-  String get explanationFinal => 'Votre réponse est maintenant définitive.';
+  String get styleChat => 'Discussion';
 
   @override
-  String get explanationShow => 'Voir l\'explication';
+  String get styleChatHint => 'Sans limite. Réponses immédiates.';
 
   @override
-  String get explanationLoading => 'Chargement de l\'explication';
+  String get styleChatUnavailable => 'Indisponible pour cet examen.';
 
   @override
-  String get offlineBanner =>
-      'Vous êtes hors ligne. Les cours enregistrés et les examens hors ligne fonctionnent.';
+  String get styleAtEnd => 'Examen';
+
+  @override
+  String get styleAtEndHint => '20 minutes. Réponses à la fin.';
+
+  @override
+  String get chatCorrect => 'Bonne réponse';
+
+  @override
+  String get chatWrong => 'Mauvaise réponse';
+
+  @override
+  String chatRightAnswer(String answer) {
+    return 'La bonne réponse : $answer';
+  }
+
+  @override
+  String get chatChecking => 'Vérification de votre réponse';
+
+  @override
+  String get chatLeaveBody => 'Enregistré. Reprenez plus tard.';
+
+  @override
+  String get ruleTimed => '20 questions, 20 minutes';
+
+  @override
+  String get ruleUntimed => '20 questions, sans limite';
+
+  @override
+  String get rulePass => 'Réussite : 12 sur 20';
+
+  @override
+  String get ruleChecked => 'Chaque réponse est corrigée aussitôt';
+
+  @override
+  String get ruleFinal => 'Aucun changement après réponse';
+
+  @override
+  String get ruleInternet => 'Gardez internet activé.';
+
+  @override
+  String get rulesStart => 'Commencer';
+
+  @override
+  String get rulesNotReady => 'Pas prêt';
+
+  @override
+  String get chatTryAgain => 'Touchez pour réessayer.';
+
+  @override
+  String get explanationMore => 'Voir plus';
+
+  @override
+  String get explanationLess => 'Voir moins';
+
+  @override
+  String get offlineBanner => 'Hors ligne. Le contenu enregistré marche.';
 
   @override
   String get offlineSectionTitle => 'Examens sans internet';
 
   @override
   String get offlineSectionIntro =>
-      'Préparez des examens maintenant et passez-les plus tard sans internet. Ils utilisent vos tentatives tout de suite.';
+      'Enregistrez maintenant. Tentatives utilisées tout de suite.';
 
   @override
-  String get offlinePrepare => 'Préparer des examens hors ligne';
+  String get offlinePrepare => 'Enregistrer des examens';
 
   @override
   String get offlinePreparing => 'Préparation…';
@@ -825,11 +845,10 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get offlineTake => 'Passer un examen hors ligne';
+  String get offlineTake => 'Examen hors ligne';
 
   @override
-  String get offlineSaved =>
-      'Enregistré. Votre résultat apparaîtra à la reconnexion.';
+  String get offlineSaved => 'Enregistré. Résultat à la reconnexion.';
 
   @override
   String get offlineNoneReady => 'Aucun examen prêt.';
@@ -842,8 +861,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les examens hors ligne nécessitent d\'être connecté sur ce téléphone.';
 
   @override
-  String get errorPackAlreadyIssued =>
-      'Vous avez déjà des examens hors ligne à terminer. Passez-les d\'abord.';
+  String get errorPackAlreadyIssued => 'Terminez d\'abord vos examens.';
 
   @override
   String syncWaiting(int count) {
@@ -861,7 +879,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String syncRejectedExam(String reason) {
-    return 'Un examen hors ligne n\'a pas été accepté : $reason';
+    return 'Examen refusé : $reason';
   }
 
   @override
@@ -878,18 +896,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String syncLogoutWarning(int count) {
-    return '$count examens hors ligne ne sont pas encore envoyés. Reconnectez-vous plus tard sur ce téléphone pour les envoyer.';
+    return '$count examens non envoyés. Reconnectez-vous plus tard.';
   }
 
   @override
-  String get lessonVideoNeedsInternet =>
-      'Les vidéos nécessitent internet. Vos fichiers enregistrés fonctionnent.';
+  String get lessonVideoNeedsInternet => 'Vidéo : internet requis.';
+
+  @override
+  String get lessonWatchToEnd => 'Regardez jusqu\'à la fin.';
+
+  @override
+  String get lessonFinishPrevious => 'Terminez d\'abord le précédent.';
 
   @override
   String get lessonWatchedLabel => 'Vu';
-
-  @override
-  String get lessonMarkWatched => 'Marquer comme vu';
 
   @override
   String get lessonVideoUnavailable => 'Ce cours n\'a pas de vidéo.';
@@ -916,8 +936,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get fileDownloading => 'Enregistrement…';
 
   @override
-  String get fileNeedsInternet =>
-      'Connectez-vous à internet pour enregistrer ce fichier.';
+  String get fileNeedsInternet => 'Internet requis pour enregistrer.';
 
   @override
   String fileSizeKb(String kb) {
@@ -925,21 +944,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get errorFileOpen => 'Aucune application ne peut ouvrir ce fichier.';
+  String get errorFileOpen => 'Aucune appli pour ce fichier.';
 
   @override
   String get lessonOpen => 'Ouvrir le cours';
 
   @override
-  String get paidHasPassword =>
-      'Nous avons envoyé un nouveau mot de passe sur votre téléphone par SMS. Connectez-vous avec pour voir votre accès.';
+  String get paidHasPassword => 'Nouveau mot de passe par SMS. Connectez-vous.';
 
   @override
   String paidPasswordSent(String phone) {
-    return 'Nous avons envoyé votre mot de passe au $phone par SMS. Utilisez-le pour vous reconnecter.';
+    return 'Mot de passe envoyé au $phone.';
   }
 
   @override
-  String get errorNotAvailableYet =>
-      'Ce service n\'est pas encore disponible sur le serveur. Réessayez plus tard.';
+  String get errorNotAvailableYet => 'Pas encore disponible.';
 }

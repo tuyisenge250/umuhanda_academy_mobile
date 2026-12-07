@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme/app_spacing.dart';
 import '../../core/connectivity/connectivity_provider.dart';
@@ -13,6 +14,7 @@ import '../../l10n/app_localizations.dart';
 import '../authentication/auth_controller.dart';
 import 'lesson_detail_repository.dart';
 import 'lesson_files_service.dart';
+import 'lesson_path.dart';
 import 'lesson_progress_service.dart';
 import 'lesson_video.dart';
 import 'lessons_repository.dart';
@@ -56,6 +58,8 @@ class _BodyState extends ConsumerState<_Body> {
     final userId = widget.userId;
     if (_watched || userId == null) return;
     setState(() => _watched = true);
+    // Opens the next lesson on the path straight away.
+    ref.read(watchedHereProvider(userId).notifier).update((seen) => {...seen, widget.lesson.id});
     await ref.read(lessonProgressServiceProvider).markWatched(userId, widget.lesson.id);
     notifyLocalChange(ref);
     // Send it now if there is a connection; otherwise it waits in the queue.
@@ -86,19 +90,24 @@ class _BodyState extends ConsumerState<_Body> {
             ),
           ),
         const SizedBox(height: AppSpacing.md),
-        Row(
-          children: [
-            Icon(_watched ? Icons.check_circle : Icons.radio_button_unchecked),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(_watched ? l10n.lessonWatchedLabel : lesson.title)),
-            if (!_watched && widget.userId != null && lesson.youtubeId != null)
-              TextButton(
-                key: const Key('markWatched'),
-                onPressed: _markWatched,
-                child: Text(l10n.lessonMarkWatched),
-              ),
+        // Only watching to the end counts: that is what opens the next lesson.
+        if (widget.userId != null && lesson.youtubeId != null) ...[
+          Row(
+            children: [
+              Icon(_watched ? Icons.check_circle : Icons.radio_button_unchecked),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(_watched ? l10n.lessonWatchedLabel : l10n.lessonWatchToEnd)),
+            ],
+          ),
+          if (_watched) ...[
+            const SizedBox(height: AppSpacing.md),
+            FilledButton(
+              key: const Key('lessonContinue'),
+              onPressed: () => context.pop(),
+              child: Text(l10n.continueLabel),
+            ),
           ],
-        ),
+        ],
         if (lesson.description != null && lesson.description!.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           Text(lesson.description!, style: text.bodyLarge),

@@ -21,6 +21,7 @@ import '../authentication/auth_controller.dart';
 import '../exams/exam_image.dart';
 import '../exams/exam_models.dart';
 import '../exams/exam_repository.dart';
+import '../exams/exam_style_sheet.dart';
 import '../exams/offline_exam_service.dart';
 
 /// Exams: take one online, get some ready to take without internet, see what is
@@ -37,6 +38,7 @@ class _ExaminationsScreenState extends ConsumerState<ExaminationsScreen> {
   /// attempt: the server returns the same exam for the same key.
   String? _startKey;
   bool _busy = false;
+  bool _opening = false;
   String? _openDraft;
 
   @override
@@ -64,16 +66,23 @@ class _ExaminationsScreenState extends ConsumerState<ExaminationsScreen> {
 
   Future<void> _start(String userId) async {
     if (_busy) return;
+    // Asked first: closing the question must not spend an attempt.
+    final style = await askExamStyle(context);
+    if (style == null || !mounted || _busy) return;
     setState(() => _busy = true);
     final key = _startKey ??= newOperationId();
     try {
-      final session = await ref.read(examRepositoryProvider).start(idempotencyKey: key);
+      final session = await ref
+          .read(examRepositoryProvider)
+          .start(idempotencyKey: key, untimed: style == ExamStyle.chat);
       _startKey = null;
-      await ref.read(localStoreProvider).saveDraft(userId, session.id, {});
+      // A retry returns the exam first asked for: one without a deadline is a chat.
+      final used = session.deadline == null ? ExamStyle.chat : style;
+      await ref.read(localStoreProvider).saveDraft(userId, session.id, {}, style: used.name);
       ref.invalidate(balancesProvider(userId));
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
-      await context.push(AppRoutes.examRun, extra: session);
+      await context.push(AppRoutes.examRun, extra: session.inStyle(used));
     } catch (error) {
       // A dropped connection may have reached the server: keep the key.
       if (error is! NetworkFailure) _startKey = null;
@@ -94,9 +103,14 @@ class _ExaminationsScreenState extends ConsumerState<ExaminationsScreen> {
     setState(() => _busy = true);
     try {
       final session = await ref.read(examRepositoryProvider).resume(id);
+      // Continued the way it was started. With nothing saved, no deadline or
+      // answers already shown can only mean a chat.
+      final style =
+          _styleNamed(await ref.read(localStoreProvider).draftStyle(userId, id)) ??
+          (session.deadline != null && session.revealed.isEmpty ? ExamStyle.atEnd : ExamStyle.chat);
       if (!mounted) return;
       ScaffoldMessenger.of(context).clearSnackBars();
-      await context.push(AppRoutes.examRun, extra: session);
+      await context.push(AppRoutes.examRun, extra: session.inStyle(style));
     } catch (error) {
       // The exam is over (finished, expired) or unknown: forget the draft.
       if (error is AppFailure && error is! NetworkFailure) {
@@ -138,13 +152,47 @@ class _ExaminationsScreenState extends ConsumerState<ExaminationsScreen> {
   }
 
   Future<void> _takeOffline(String userId, OfflineTicket ticket) async {
-    final session = await ref.read(offlineExamServiceProvider).open(userId, ticket.ticketId);
+    // A second tap while the first is still opening would ask twice.
+    if (_opening) return;
+    _opening = true;
+    final ExamSession? session;
+    try {
+      session = await _openOffline(userId, ticket);
+    } finally {
+      _opening = false;
+    }
     if (session == null || !mounted) return;
     // A message left over from the page behind must not cover the exam's buttons.
     ScaffoldMessenger.of(context).clearSnackBars();
     await context.push(AppRoutes.examRun, extra: session);
     if (mounted) notifyLocalChange(ref);
   }
+
+  Future<ExamSession?> _openOffline(String userId, OfflineTicket ticket) async {
+    final store = ref.read(localStoreProvider);
+    // An exam already begun goes on as it was; otherwise ask, before the clock starts.
+    var style = _styleNamed(await store.draftStyle(userId, ticket.ticketId));
+    if (style == null) {
+      if (!mounted) return null;
+      style = await askExamStyle(
+        context,
+        canChat: OfflineExamService.sessionOf(ticket).canChat,
+        offline: true,
+      );
+      if (style == null || !mounted) return null;
+    }
+    final session = await ref.read(offlineExamServiceProvider).open(userId, ticket.ticketId);
+    if (session == null) return null;
+    await store.saveDraft(
+      userId,
+      ticket.ticketId,
+      await store.loadDraft(userId, ticket.ticketId) ?? {},
+      style: style.name,
+    );
+    return session.inStyle(style);
+  }
+
+  ExamStyle? _styleNamed(String? name) => ExamStyle.values.asNameMap()[name];
 
   @override
   Widget build(BuildContext context) {

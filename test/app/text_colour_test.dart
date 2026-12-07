@@ -175,6 +175,28 @@ void main() {
     expectBlackText(tester, 'payment confirmed');
   });
 
+  testWidgets('the exam choice and the chat use black text', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final backend = FakeBackend()..described = {'q1'};
+    await pumpApp(tester, saved: {'locale': 'en'}, token: fakeToken(), backend: backend);
+
+    await openTab(tester, 'Exams');
+    await scrollAndTap(tester, find.byKey(const Key('examStart')));
+    expectBlackText(tester, 'exam choice');
+    await tester.tap(find.byKey(const Key('style-chat')));
+    await settle(tester);
+    expectBlackText(tester, 'exam conditions');
+    await tester.tap(find.byKey(const Key('rulesStart')));
+    await settle(tester);
+    expectBlackText(tester, 'chat question');
+    await tester.ensureVisible(find.byKey(const Key('option-o1b')));
+    await tester.tap(find.byKey(const Key('option-o1b')));
+    await settle(tester);
+    expectBlackText(tester, 'chat reply');
+  });
+
   testWidgets('every sign-in-only screen uses black text', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
