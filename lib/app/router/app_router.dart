@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/config/app_config.dart';
+import '../../core/widgets/async_content.dart';
 import '../../core/widgets/state_view.dart';
 import '../../features/account/devices_screen.dart';
 import '../../features/account/my_plan_screen.dart';
@@ -10,37 +11,35 @@ import '../../features/account/notifications_screen.dart';
 import '../../features/authentication/auth_controller.dart';
 import '../../features/authentication/forgot_password_screen.dart';
 import '../../features/authentication/sign_in_screen.dart';
-import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/exams/exam_history_screen.dart';
 import '../../features/exams/exam_models.dart';
 import '../../features/exams/exam_result_screen.dart';
 import '../../features/exams/exam_run_screen.dart';
 import '../../features/examinations/examinations_screen.dart';
+import '../../features/landing/landing_screen.dart';
 import '../../features/lessons/lesson_detail_screen.dart';
 import '../../features/lessons/lessons_screen.dart';
 import '../../features/payments/checkout_screen.dart';
 import '../../features/plans/plans_repository.dart';
 import '../../features/plans/plans_screen.dart';
 import '../../features/profile/account_screen.dart';
+import '../../features/progress/progress_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'app_routes.dart';
 import 'app_shell.dart';
 
 export 'app_routes.dart';
 
-/// The tabs are open to guests: the home page, plans and lesson list are
+/// The tabs are open to guests: the welcome page, plans and lesson list are
 /// public, and screens that need an account show a sign-in prompt in place of
 /// private data.
 final appRouterProvider = Provider<GoRouter>((ref) {
-  var launching = true;
   final router = GoRouter(
     initialLocation: AppRoutes.home,
     redirect: (context, state) {
-      // Only when the app opens: afterwards the home tab is the student's to visit.
-      if (launching) {
-        launching = false;
-        if (state.matchedLocation == AppRoutes.home) return _launchRedirect(ref);
-      }
+      // The welcome page is for visitors. A student, at launch or coming back
+      // to it, goes on to where a student starts.
+      if (state.matchedLocation == AppRoutes.home) return _studentStart(ref);
       if (state.matchedLocation == AppRoutes.signIn &&
           ref.read(currentUserIdProvider) != null) {
         return AppRoutes.signedInStart;
@@ -53,8 +52,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return null;
     },
     routes: [
-      // These three are outside the shell, so they cover the bottom
-      // navigation.
+      // These are outside the shell, so they cover the bottom navigation.
+      GoRoute(
+        path: AppRoutes.home,
+        builder: (context, state) => const _Welcome(),
+      ),
       GoRoute(
         path: AppRoutes.signIn,
         builder: (context, state) => SignInScreen(
@@ -118,9 +120,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
-          _branch(AppRoutes.home, const DashboardScreen()),
           _branch(AppRoutes.lessons, const LessonsScreen()),
           _branch(AppRoutes.exams, const ExaminationsScreen()),
+          _branch(AppRoutes.progress, const ProgressScreen()),
           _branch(AppRoutes.account, const AccountScreen()),
         ],
       ),
@@ -141,12 +143,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-/// A student who is still signed in from before starts on the exams; a visitor stays on
-/// the home page. Reading the saved sign-in does not use the network.
-Future<String?> _launchRedirect(Ref ref) async =>
+/// A student who is signed in starts on the exams; a visitor stays on the
+/// welcome page. Reading the saved sign-in does not use the network.
+Future<String?> _studentStart(Ref ref) async =>
     await ref.read(authControllerProvider.future) is SignedIn
     ? AppRoutes.signedInStart
     : null;
+
+/// What the welcome page shows. A student never sees it: they are sent on
+/// before it is built, so only a placeholder is shown meanwhile.
+class _Welcome extends ConsumerWidget {
+  const _Welcome();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      switch (ref.watch(authControllerProvider).valueOrNull) {
+        SignedOut(:final sessionExpired) => LandingScreen(
+          sessionExpired: sessionExpired,
+        ),
+        _ => const Scaffold(body: SafeArea(child: LoadingPlaceholder())),
+      };
+}
 
 StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (context, state) => screen)],

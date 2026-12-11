@@ -6,6 +6,7 @@
   "navExams": "Ibizamini",
   "navAccount": "Konti",
   "language": "Ururimi",
+  "languageNotInPlan": "Ntiruri muri gahunda yawe",
   "pageNotFound": "Urupapuro ntirubonetse",
   "logIn": "Injira",
   "logOut": "Sohoka",
@@ -37,13 +38,11 @@
   "loading": "Birapakurura",
   "close": "Funga",
   "sessionEnded": "Sesha ryarangiye. Injira nanone.",
-  "greeting": "Muraho",
   "streakDays": "Iminsi {days} ikurikirana",
   "attemptsLeft": "Ibigeragezo by'ikizamini bisigaye",
   "accessEnds": "Uburenganzira burangira {date}",
   "noExamAccess": "Nta burenganzira bwo gukora ikizamini ufite",
   "planUntil": "{plan} kugeza {date}",
-  "noLessonPlan": "Nta gahunda y'amasomo ufite",
   "statExams": "Ibizamini",
   "statPassed": "Watsinze",
   "statAverage": "Impuzandengo",
@@ -291,5 +290,20 @@
   "lessonOpen": "Fungura isomo",
   "paidHasPassword": "Ijambo ry'ibanga rishya ryoherejwe kuri SMS. Injira.",
   "paidPasswordSent": "Ijambo ry'ibanga ryoherejwe kuri {phone}.",
-  "errorNotAvailableYet": "Ntiboneka ubu. Gerageza nyuma."
+  "errorNotAvailableYet": "Ntiboneka ubu. Gerageza nyuma.",
+  "navProgress": "Iterambere",
+  "progressNeedsSignIn": "Injira urebe aho ugeze.",
+  "progressLessons": "Amasomo yarangiye",
+  "progressLessonsCount": "{done} kuri {total}",
+  "landingBrowse": "Reba amasomo",
+  "@progressLessonsCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -42,7 +42,7 @@ void main() {
   testWidgets('a supported version runs normally', (tester) async {
     final app = await pumpApp(tester, saved: _english, token: fakeToken());
 
-    await openTab(tester, 'Home');
+    await openTab(tester, 'Account');
     expect(find.text('TEST STUDENT'), findsOneWidget);
     final request = app.backend.requestsTo('v1/app/version-policy').single;
     expect(request.uri.queryParameters['version'], '1.0.0');
@@ -58,7 +58,7 @@ void main() {
       backend.overrides['v1/app/version-policy'] = make;
       await pumpApp(tester, saved: _english, token: fakeToken(), backend: backend);
 
-      await openTab(tester, 'Home');
+      await openTab(tester, 'Account');
       expect(find.text('TEST STUDENT'), findsOneWidget);
     });
   }

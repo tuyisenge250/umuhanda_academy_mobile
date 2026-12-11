@@ -27,6 +27,9 @@ class AppLocalizationsRw extends AppLocalizations {
   String get language => 'Ururimi';
 
   @override
+  String get languageNotInPlan => 'Ntiruri muri gahunda yawe';
+
+  @override
   String get pageNotFound => 'Urupapuro ntirubonetse';
 
   @override
@@ -127,9 +130,6 @@ class AppLocalizationsRw extends AppLocalizations {
   String get sessionEnded => 'Sesha ryarangiye. Injira nanone.';
 
   @override
-  String get greeting => 'Muraho';
-
-  @override
   String streakDays(int days) {
     return 'Iminsi $days ikurikirana';
   }
@@ -149,9 +149,6 @@ class AppLocalizationsRw extends AppLocalizations {
   String planUntil(String plan, String date) {
     return '$plan kugeza $date';
   }
-
-  @override
-  String get noLessonPlan => 'Nta gahunda y\'amasomo ufite';
 
   @override
   String get statExams => 'Ibizamini';
@@ -964,4 +961,21 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get errorNotAvailableYet => 'Ntiboneka ubu. Gerageza nyuma.';
+
+  @override
+  String get navProgress => 'Iterambere';
+
+  @override
+  String get progressNeedsSignIn => 'Injira urebe aho ugeze.';
+
+  @override
+  String get progressLessons => 'Amasomo yarangiye';
+
+  @override
+  String progressLessonsCount(int done, int total) {
+    return '$done kuri $total';
+  }
+
+  @override
+  String get landingBrowse => 'Reba amasomo';
 }

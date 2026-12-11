@@ -27,6 +27,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get language => 'Langue';
 
   @override
+  String get languageNotInPlan => 'Pas dans votre forfait';
+
+  @override
   String get pageNotFound => 'Page introuvable';
 
   @override
@@ -125,9 +128,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sessionEnded => 'Votre session a expiré. Reconnectez-vous.';
 
   @override
-  String get greeting => 'Bonjour';
-
-  @override
   String streakDays(int days) {
     return 'Série : $days j';
   }
@@ -147,9 +147,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String planUntil(String plan, String date) {
     return '$plan jusqu\'au $date';
   }
-
-  @override
-  String get noLessonPlan => 'Aucune formule de cours';
 
   @override
   String get statExams => 'Examens';
@@ -959,4 +956,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorNotAvailableYet => 'Pas encore disponible.';
+
+  @override
+  String get navProgress => 'Progrès';
+
+  @override
+  String get progressNeedsSignIn => 'Connectez-vous pour voir vos progrès.';
+
+  @override
+  String get progressLessons => 'Leçons terminées';
+
+  @override
+  String progressLessonsCount(int done, int total) {
+    return '$done sur $total';
+  }
+
+  @override
+  String get landingBrowse => 'Voir les leçons';
 }

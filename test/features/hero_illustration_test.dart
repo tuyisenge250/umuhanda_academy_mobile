@@ -65,13 +65,16 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('moves, and stops drawing on another tab', (tester) async {
+  testWidgets('moves, and stops drawing once the visitor goes on', (tester) async {
     await pumpApp(tester, saved: _english, animations: true);
     expect(find.byType(HeroIllustration), findsOneWidget);
     expect(tester.binding.hasScheduledFrame, isTrue);
 
+    await tester.tap(landingBrowse);
+    await pumpFrames(tester);
     await tester.tap(tab('Account'));
     await pumpFrames(tester);
+    expect(find.byType(HeroIllustration), findsNothing);
 
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(tester.takeException(), isNull);

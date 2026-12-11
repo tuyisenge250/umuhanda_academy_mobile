@@ -6,6 +6,7 @@
   "navExams": "Examens",
   "navAccount": "Compte",
   "language": "Langue",
+  "languageNotInPlan": "Pas dans votre forfait",
   "pageNotFound": "Page introuvable",
   "logIn": "Se connecter",
   "logOut": "Se déconnecter",
@@ -37,13 +38,11 @@
   "loading": "Chargement",
   "close": "Fermer",
   "sessionEnded": "Votre session a expiré. Reconnectez-vous.",
-  "greeting": "Bonjour",
   "streakDays": "Série : {days} j",
   "attemptsLeft": "Essais d'examen restants",
   "accessEnds": "Accès jusqu'au {date}",
   "noExamAccess": "Aucun accès actif aux examens",
   "planUntil": "{plan} jusqu'au {date}",
-  "noLessonPlan": "Aucune formule de cours",
   "statExams": "Examens",
   "statPassed": "Réussis",
   "statAverage": "Moyenne",
@@ -291,5 +290,20 @@
   "lessonOpen": "Ouvrir le cours",
   "paidHasPassword": "Nouveau mot de passe par SMS. Connectez-vous.",
   "paidPasswordSent": "Mot de passe envoyé au {phone}.",
-  "errorNotAvailableYet": "Pas encore disponible."
+  "errorNotAvailableYet": "Pas encore disponible.",
+  "navProgress": "Progrès",
+  "progressNeedsSignIn": "Connectez-vous pour voir vos progrès.",
+  "progressLessons": "Leçons terminées",
+  "progressLessonsCount": "{done} sur {total}",
+  "landingBrowse": "Voir les leçons",
+  "@progressLessonsCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

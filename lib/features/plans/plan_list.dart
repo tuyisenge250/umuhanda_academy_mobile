@@ -33,7 +33,8 @@ class _PlanListState extends ConsumerState<PlanList> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final language = ref.watch(localeControllerProvider).languageCode;
+    final chosen = ref.watch(plansLanguageProvider);
+    final language = chosen ?? ref.watch(localeControllerProvider).languageCode;
     final plans = ref.watch(plansProvider(language));
 
     return plans.when(
@@ -57,7 +58,12 @@ class _PlanListState extends ConsumerState<PlanList> {
           ),
         ],
       ),
-      data: (all) {
+      data: (fetched) {
+        // The server shows Kinyarwanda plans when a language has none yet. A
+        // language picked on purpose shows only the plans that are really in it.
+        final all = chosen == null
+            ? fetched
+            : fetched.where((plan) => plan.language == chosen).toList();
         final group = widget.group;
         final exams = all.where(PlanGroup.examsOnly.contains).toList();
         final bundles = all.where(PlanGroup.lessonsAndExams.contains).toList();

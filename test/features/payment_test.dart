@@ -174,7 +174,7 @@ void main() {
 
     await _tapText(tester, 'Go to exams');
     expect(selectedTab(tester), examsTab);
-    await openTab(tester, 'Home');
+    await openTab(tester, 'Account');
     expect(find.textContaining('TEST STUDENT'), findsOneWidget);
     _expectOnlySafeRequests(app.backend);
   });
@@ -298,7 +298,7 @@ void main() {
       saved: _english,
       token: fakeToken(),
     );
-    await openTab(tester, 'Home');
+    await openMyPlan(tester);
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
 
@@ -311,6 +311,7 @@ void main() {
     expect(find.text('Payment received'), findsNothing);
 
     final balancesBefore = app.backend.requestsTo('v1/entitlements').length;
+    final figuresBefore = app.backend.requestsTo('users/u1').length;
     app.backend.attempts = 92;
     await _tapText(tester, 'I have paid');
 
@@ -329,8 +330,9 @@ void main() {
     expect(selectedTab(tester), examsTab);
     // The exams tab was already open before paying: it must ask for the balance again.
     expect(app.backend.requestsTo('v1/entitlements').length, greaterThan(balancesBefore));
-    await openTab(tester, 'Home');
-    expect(find.text('92'), findsOneWidget);
+    // What is shown about the student (the account tab's name, the progress figures)
+    // is asked for again too, not left as it was before paying.
+    expect(app.backend.requestsTo('users/u1').length, greaterThan(figuresBefore));
     _expectOnlySafeRequests(app.backend);
   });
 
@@ -341,7 +343,7 @@ void main() {
       saved: _english,
       token: fakeToken(),
     );
-    await openTab(tester, 'Home');
+    await openMyPlan(tester);
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
     await _tapText(tester, 'Continue');
@@ -366,7 +368,7 @@ void main() {
       token: fakeToken(),
       backend: backend,
     );
-    await openTab(tester, 'Home');
+    await openMyPlan(tester);
     await _tapText(tester, 'Buy or renew a plan');
     await _buyFirstPlan(tester);
 
@@ -383,7 +385,9 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     // The step after paying appears once the server confirms the payment.
-    final backend = FakeBackend()..checkoutPaid = true;
+    final backend = FakeBackend()
+      ..checkoutPaid = true
+      ..accountLanguage = 'FR';
     await pumpApp(
       tester,
       purchases: true,

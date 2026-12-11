@@ -61,11 +61,6 @@ class AppShell extends ConsumerWidget {
           ),
           destinations: [
             NavigationDestination(
-              icon: const Icon(Icons.home_outlined),
-              selectedIcon: const Icon(Icons.home),
-              label: l10n.navHome,
-            ),
-            NavigationDestination(
               icon: const Icon(Icons.menu_book_outlined),
               selectedIcon: const Icon(Icons.menu_book),
               label: l10n.navLessons,
@@ -74,6 +69,11 @@ class AppShell extends ConsumerWidget {
               icon: const Icon(Icons.assignment_outlined),
               selectedIcon: const Icon(Icons.assignment),
               label: l10n.navExams,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.bar_chart_outlined),
+              selectedIcon: const Icon(Icons.bar_chart),
+              label: l10n.navProgress,
             ),
             NavigationDestination(
               icon: const Icon(Icons.person_outline),

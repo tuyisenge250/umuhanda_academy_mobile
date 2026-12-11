@@ -42,7 +42,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     final planId = widget.planId;
     final l10n = AppLocalizations.of(context);
-    final language = ref.watch(localeControllerProvider).languageCode;
+    // The plans of the language chosen on the plans screen (a signed-in student
+    // may buy a plan in a language other than their own), else the app's.
+    final language =
+        ref.watch(plansLanguageProvider) ??
+        ref.watch(localeControllerProvider).languageCode;
     // Follows a sign-out or an ended session, but not the sign-in paying causes.
     final current = ref.watch(currentUserIdProvider);
     final userId = _startedAs == null ? (current ?? _startedAs) : current;

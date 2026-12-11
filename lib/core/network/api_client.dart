@@ -52,6 +52,10 @@ class ApiClient {
     ),
   );
 
+  /// Changes something that already exists, such as the student's language.
+  Future<Json> patch(String path, {Object? body}) =>
+      _send(() => _dio.patch<Object?>(path, data: body));
+
   Future<Json> delete(String path) =>
       _send(() => _dio.delete<Object?>(path));
 

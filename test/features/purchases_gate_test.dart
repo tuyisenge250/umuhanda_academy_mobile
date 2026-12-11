@@ -29,8 +29,8 @@ void main() {
         purchases: false,
       );
 
-      await openTab(tester, 'Home');
-      expect(find.text('TEST STUDENT'), findsOneWidget);
+      await openMyPlan(tester);
+      expect(find.text('Manage plans on our website.'), findsOneWidget);
       expect(find.text('Buy or renew a plan'), findsNothing);
     });
 

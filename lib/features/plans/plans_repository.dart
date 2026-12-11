@@ -23,6 +23,7 @@ class Plan {
     required this.type,
     required this.price,
     required this.features,
+    this.language,
     this.isPopular = false,
     this.isPromotion = false,
   });
@@ -44,6 +45,7 @@ class Plan {
           .requireObjects('features')
           .map((feature) => feature.require<String>('label'))
           .toList(),
+      language: json.optional<String>('language')?.toLowerCase(),
       isPopular: json.optional<bool>('isPopular') ?? false,
       isPromotion: json.optional<bool>('isPromotion') ?? false,
     );
@@ -56,6 +58,10 @@ class Plan {
   /// Rwandan francs. The payment is matched to the plan by this amount.
   final int price;
   final List<String> features;
+
+  /// The language the plan is sold in (`rw`, `en` or `fr`). A plan only opens
+  /// content in its own language.
+  final String? language;
   final bool isPopular;
   final bool isPromotion;
 }
@@ -80,3 +86,8 @@ final plansProvider = FutureProvider.autoDispose.family<List<Plan>, String>(
   (ref, languageCode) =>
       ref.watch(plansRepositoryProvider).fetch(languageCode: languageCode),
 );
+
+/// The language whose plans a signed-in student is looking at, when it is not
+/// the app's own. Null means the app's language. A student cannot switch the
+/// app to a language they have no plan in, so this is how they find and buy one.
+final plansLanguageProvider = StateProvider.autoDispose<String?>((ref) => null);

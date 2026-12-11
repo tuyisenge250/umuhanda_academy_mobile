@@ -70,13 +70,18 @@ void main() {
           await pumpApp(tester, saved: {'locale': language});
 
           expect(_scrollRange(tester), 0, reason: 'nothing to scroll to');
-          for (final key in ['landingLearn', 'landingExams', 'landingLogIn']) {
+          for (final key in [
+            'landingLearn',
+            'landingExams',
+            'landingBrowse',
+            'landingLogIn',
+          ]) {
             final box = tester.getRect(find.byKey(Key(key)));
             expect(box.top, greaterThanOrEqualTo(0), reason: key);
             expect(
               box.bottom,
-              lessThanOrEqualTo(height - 68),
-              reason: '$key must be above the bottom bar',
+              lessThanOrEqualTo(height),
+              reason: '$key must be on the screen',
             );
           }
           expect(tester.takeException(), isNull);
@@ -187,7 +192,7 @@ void main() {
       token: fakeToken(),
       purchases: true,
     );
-    await openTab(tester, 'Home');
+    await openMyPlan(tester);
     await scrollAndTap(tester, find.text('Buy or renew a plan'));
     await _reveal(tester, find.text('TEST DAY feature 5'));
 

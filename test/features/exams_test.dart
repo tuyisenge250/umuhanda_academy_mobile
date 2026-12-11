@@ -38,8 +38,10 @@ Future<void> _logOut(WidgetTester tester) async {
 }
 
 Future<void> _logIn(WidgetTester tester) async {
-  await openTab(tester, 'Home');
-  await tester.tap(landingLogIn);
+  // Logging out leaves them on the account tab, which offers logging in. A message
+  // left from before (such as "2 exams ready") can still cover the button.
+  await tester.pump(const Duration(seconds: 6));
+  await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Log in'));
   await settle(tester);
   await tester.enterText(find.byKey(const Key('phoneField')), '0780000000');
   await tester.enterText(find.byKey(const Key('passwordField')), 'A1B2C3');

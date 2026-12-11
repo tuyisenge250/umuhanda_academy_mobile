@@ -87,12 +87,11 @@ void main() {
     await _submit(tester);
 
     expect(selectedTab(tester), examsTab, reason: 'logging in opens the exams');
-    await openTab(tester, 'Home');
-    expect(find.text('TEST STUDENT'), findsOneWidget);
-    expect(find.text('42'), findsOneWidget);
-    expect(find.textContaining('TEST PLAN until'), findsOneWidget);
+    await openTab(tester, 'Progress');
     expect(find.text('4-day streak'), findsOneWidget);
     expect(find.text('63%'), findsOneWidget);
+    await openTab(tester, 'Account');
+    expect(find.text('TEST STUDENT'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
 
     final login = app.backend.requestsTo('v1/auth/login').single;
@@ -191,7 +190,7 @@ void main() {
     await tester.enterText(find.byKey(const Key('passwordField')), 'x');
     await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Injira'));
 
-    expect(tab('Home'), findsOneWidget);
+    expect(tab('Lessons'), findsOneWidget);
   });
 
   testWidgets('a saved session opens straight to the exams', (tester) async {
@@ -199,18 +198,23 @@ void main() {
 
     expect(selectedTab(tester), examsTab);
     expect(find.widgetWithText(AppBar, 'Exams'), findsOneWidget);
-    expect(app.backend.requestsTo('results'), isEmpty, reason: 'the home page was not loaded first');
+    expect(app.backend.requestsTo('results'), isEmpty, reason: 'progress was not loaded first');
+    expect(find.byKey(const Key('landingLogIn')), findsNothing, reason: 'a student never sees the welcome page');
 
-    await openTab(tester, 'Home');
-    expect(selectedTab(tester), homeTab, reason: 'the home tab can still be visited');
-    expect(find.text('TEST STUDENT'), findsOneWidget);
+    await openTab(tester, 'Progress');
+    expect(selectedTab(tester), progressTab);
+    expect(find.text('63%'), findsOneWidget);
   });
 
-  testWidgets('a visitor still starts on the home page', (tester) async {
+  testWidgets('a visitor starts on the welcome page and can go on to the tabs', (tester) async {
     await pumpApp(tester, saved: _english);
 
-    expect(selectedTab(tester), homeTab);
+    expect(find.byType(NavigationBar), findsNothing);
     expect(landingLogIn, findsOneWidget);
+
+    await tester.tap(landingBrowse);
+    await settle(tester);
+    expect(selectedTab(tester), lessonsTab);
   });
 
   testWidgets('logging in from the lesson list also opens the exams', (tester) async {
@@ -248,8 +252,8 @@ void main() {
       session: fakeSession(accessExpiresAt: DateTime.utc(2026, 11, 30)),
     );
 
-    await openTab(tester, 'Home');
-    expect(find.text('TEST STUDENT'), findsOneWidget);
+    await openTab(tester, 'Progress');
+    expect(find.text('63%'), findsOneWidget);
     expect(find.text('Your session ended. Log in again.'), findsNothing);
     expect(app.backend.requestsTo('v1/auth/refresh'), hasLength(1));
     expect(app.tokens.session!.refreshToken, 'refresh-1');
@@ -281,10 +285,10 @@ void main() {
       backend: backend,
     );
 
-    await openTab(tester, 'Home');
+    await openTab(tester, 'Progress');
 
     expect(find.text('Your session ended. Log in again.'), findsOneWidget);
-    expect(find.text('TEST STUDENT'), findsNothing);
+    expect(find.text('63%'), findsNothing);
     expect(app.tokens.token, isNull);
   });
 
@@ -299,20 +303,22 @@ void main() {
 
     expect(app.tokens.token, isNull);
     expect(find.text('TEST STUDENT'), findsNothing);
-    await openTab(tester, 'Home');
-    expect(landingLogIn, findsOneWidget);
 
+    // Logging out leaves them on the account tab, which now offers logging in.
     app.backend.userId = 'u2';
-    await _openSignIn(tester);
+    await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Log in'));
     await _submit(tester);
 
     expect(selectedTab(tester), examsTab);
-    await openTab(tester, 'Home');
+    await openTab(tester, 'Account');
+    // The list keeps its place from before logging out; the name is at the top.
+    await tester.drag(find.byType(ListView).first, const Offset(0, 2000));
+    await settle(tester);
     expect(find.text('SECOND STUDENT'), findsOneWidget);
     expect(find.text('TEST STUDENT'), findsNothing);
   });
 
-  testWidgets('a dashboard that cannot load can be retried', (tester) async {
+  testWidgets('the progress page that cannot load can be retried', (tester) async {
     final backend = FakeBackend()..offline = true;
     await pumpApp(
       tester,
@@ -321,7 +327,7 @@ void main() {
       backend: backend,
     );
 
-    await openTab(tester, 'Home');
+    await openTab(tester, 'Progress');
 
     expect(find.text('No internet connection'), findsOneWidget);
 
@@ -329,7 +335,7 @@ void main() {
     await tester.tap(find.text('Try again'));
     await settle(tester);
 
-    expect(find.text('TEST STUDENT'), findsOneWidget);
+    expect(find.text('63%'), findsOneWidget);
   });
 
   testWidgets('an unexpected response shows a failure, not wrong figures', (
@@ -344,7 +350,7 @@ void main() {
       backend: backend,
     );
 
-    await openTab(tester, 'Home');
+    await openTab(tester, 'Progress');
 
     expect(find.text('Could not load'), findsOneWidget);
   });
@@ -356,8 +362,13 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await pumpApp(tester, saved: {'locale': 'fr'}, token: fakeToken());
-    await openTab(tester, 'Accueil');
+    await pumpApp(
+      tester,
+      saved: {'locale': 'fr'},
+      token: fakeToken(),
+      backend: FakeBackend()..accountLanguage = 'FR',
+    );
+    await openTab(tester, 'Progrès');
     await tester.drag(find.byType(ListView).first, const Offset(0, -900));
     await settle(tester);
     await openTab(tester, 'Compte');
@@ -365,9 +376,10 @@ void main() {
       tester,
       find.widgetWithText(OutlinedButton, 'Se déconnecter'),
     );
-    await openTab(tester, 'Accueil');
-    await tester.tap(landingLogIn);
-    await settle(tester);
+    await scrollAndTap(
+      tester,
+      find.widgetWithText(FilledButton, 'Se connecter'),
+    );
     await scrollAndTap(
       tester,
       find.widgetWithText(FilledButton, 'Se connecter'),

@@ -136,6 +136,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get language;
 
+  /// No description provided for @languageNotInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Not in your plan'**
+  String get languageNotInPlan;
+
   /// No description provided for @pageNotFound.
   ///
   /// In en, this message translates to:
@@ -322,12 +328,6 @@ abstract class AppLocalizations {
   /// **'Your session ended. Log in again.'**
   String get sessionEnded;
 
-  /// No description provided for @greeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello'**
-  String get greeting;
-
   /// No description provided for @streakDays.
   ///
   /// In en, this message translates to:
@@ -357,12 +357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{plan} until {date}'**
   String planUntil(String plan, String date);
-
-  /// No description provided for @noLessonPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'No lesson plan'**
-  String get noLessonPlan;
 
   /// No description provided for @statExams.
   ///
@@ -1851,6 +1845,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not available yet. Try later.'**
   String get errorNotAvailableYet;
+
+  /// No description provided for @navProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get navProgress;
+
+  /// No description provided for @progressNeedsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in to see your progress.'**
+  String get progressNeedsSignIn;
+
+  /// No description provided for @progressLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons done'**
+  String get progressLessons;
+
+  /// No description provided for @progressLessonsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total}'**
+  String progressLessonsCount(int done, int total);
+
+  /// No description provided for @landingBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse lessons'**
+  String get landingBrowse;
 }
 
 class _AppLocalizationsDelegate

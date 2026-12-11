@@ -148,24 +148,21 @@ void main() {
       purchases: true,
     );
 
-    await openTab(tester, 'Home');
-    await _checkPage(tester, 'home');
-    for (final tabName in ['Lessons', 'Exams', 'Account']) {
+    for (final tabName in ['Lessons', 'Exams', 'Progress', 'Account']) {
       await openTab(tester, tabName);
       await _checkPage(tester, tabName);
     }
 
     await scrollAndTap(tester, find.text('Log out'));
-    await openTab(tester, 'Home');
     expectBlackText(tester, 'after logout');
 
     // Sign in again to reach the payment confirmation.
-    await tester.tap(landingLogIn);
+    await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Log in'));
     await settle(tester);
     await tester.enterText(find.byKey(const Key('phoneField')), '0780000000');
     await tester.enterText(find.byKey(const Key('passwordField')), 'x');
     await scrollAndTap(tester, find.widgetWithText(FilledButton, 'Log in'));
-    await openTab(tester, 'Home');
+    await openMyPlan(tester);
     await scrollAndTap(tester, find.text('Buy or renew a plan'));
     await scrollAndTap(tester, find.byKey(const Key('buy-p1')));
     await scrollAndTap(tester, find.text('Continue'));
@@ -221,6 +218,24 @@ void main() {
     }
     await scrollAndTap(tester, find.text('Plans'));
     await _checkPage(tester, 'plans (read only)');
+  });
+
+  testWidgets('a closed language uses black text', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // An English plan: Kinyarwanda and English are open, French is closed.
+    final backend = FakeBackend()..allowedLanguages = ['RW', 'EN'];
+    await pumpApp(
+      tester,
+      saved: {'locale': 'en'},
+      token: fakeToken(),
+      backend: backend,
+    );
+
+    await openTab(tester, 'Account');
+    expect(find.text('Not in your plan'), findsOneWidget);
+    expectBlackText(tester, 'account with a closed language');
   });
 
   testWidgets('the recovery screen uses black text', (tester) async {

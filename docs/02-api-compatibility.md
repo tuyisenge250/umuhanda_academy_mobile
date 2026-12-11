@@ -42,7 +42,9 @@ Base URL: `https://www.umuhandawacu.com/api`. "Data" means the content of the
 | Submit exam | `POST exam/answers` | `{questionIds, submittedAnswers, duration_sec, isPractice}` |
 | Results | `GET results` | stats and 10 latest, practice excluded |
 | Retake, mistakes | `GET results/{id}/retake`, `.../practice-mistakes` | no correct answers included |
-| Plans | `GET plans?locale=` | public |
+| Plans | `GET plans?locale=` | public; with `x-app-platform: ANDROID` only plans sold in the app (app-only and shared) are returned; each plan has `language` |
+| Languages | `GET v1/me` → `languages {current, allowed}`, `entitlements` | what the student's plans open; an older server leaves `languages` out. The app asks again when it returns to the front, when the connection returns and every 30 seconds while open, and reloads the lessons, exams left, progress and my plan when the answer differs from the last one |
+| Change language | `PATCH v1/me/language {language}` | `403 LANGUAGE_NOT_IN_PLAN` when no plan covers it |
 | Account before payment | `POST users/create_with_phone` | the web's existing step for new buyers; called for visitors only; the returned id is ignored |
 
 ## Do not call

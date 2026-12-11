@@ -37,7 +37,7 @@ can only be taken the "Exam" way: get new ones to chat.
 | 1 Audit and architecture | Done |
 | 2 Foundation | Done; runs on a phone |
 | 3 Authentication | Rewritten for the v1 API (access + rotating refresh tokens, device registry, SMS-code recovery); tested with a fake server and, on the backend side, with a real database. **Needs a real sign-in check against staging** |
-| 4 Student dashboard | Built and tested with a fake server |
+| 4 Student progress | Built and tested with a fake server (it was the home tab; now the Progress tab) |
 | 5 Courses and lessons | Lesson list, lesson screen with video, study files and progress. **Video and file opening not checked on a phone** |
 | 6 Offline | Local database (Drift), send queue, saved files, offline exams. Tested; **not tried on a phone** |
 | 7 Examinations | Online and offline exams, results, history |
@@ -46,10 +46,10 @@ can only be taken the "Exam" way: get new ones to chat.
 
 ## Implemented
 
-- Android project, four tabs, languages rw (default), en, fr.
+- Android project, four tabs in this order: Lessons, Exams, Progress, Account. Languages rw (default), en, fr.
 - The academy icon (`assets/images/logo_mark.png`, cut from
-  `LOGO_from_PHOTOSHOP.png`) is at the top of the first screen, sign-in and the
-  student home. It keeps its red and black.
+  `LOGO_from_PHOTOSHOP.png`) is at the top of the welcome page and sign-in.
+  It keeps its red and black.
 - Animated hero picture on the first screen, redrawn on a canvas from
   `design/hero_illustration.svg` (supplied by the owner) so that it moves. It
   keeps its own colours and gradients, stands still when the phone asks for less
@@ -106,7 +106,8 @@ can only be taken the "Exam" way: get new ones to chat.
 | Endpoint | Used by | Checked live |
 |----------|---------|:---:|
 | `POST v1/examinations/attempts/{id}/reveal` | The reply in a chat exam | no |
-| `GET plans?locale=` | Plans, payment | yes |
+| `GET plans?locale=` | Plans, payment (the server returns only the plans sold in the app: `x-app-platform: ANDROID`) | yes |
+| `GET v1/me` (`languages`), `PATCH v1/me/language` | Which languages the student may use; changing the account's language | no |
 | `GET lessons?locale=` | Lessons | yes, as a guest |
 | `GET lessons/{id}` | Lesson screen | no |
 | `GET users/{id}`, `GET subscriptions`, `GET results` | Home, account | no |
@@ -127,15 +128,54 @@ the live web payment page on 1 December 2026. Change both together.
 The app never calls `users/payment-status` or `accessexam`.
 
 A signed-in student starts on the Exams tab, after logging in and when the app opens
-(the website already opens its exam page). Visitors still start on the home page.
+(the website already opens its exam page).
+
+There is no Home tab. A visitor starts on a welcome page (plans, log in, language)
+that has no tab bar; its "Browse lessons" link leads into the tabs. A student is
+sent past it. The old home figures moved: attempts left are on the Exams tab, the
+plan and "Buy or renew" are in Account, My plan and payments, and the streak, exam
+figures, recent results and lessons done are on the Progress tab. Progress shows only
+what the server returns.
+
+### Language follows the plans (11 December 2026)
+
+The server keeps each student's language and says which ones are open (`languages.allowed` in
+`GET v1/me`). Kinyarwanda is open to every student. English and French are open only to a student
+with a plan in that language, so a student with an English plan can switch between Kinyarwanda and
+English as often as they like, and a student with only a Kinyarwanda plan stays in Kinyarwanda, even
+if the account was saved in English. A plan belongs to one language. In the app:
+
+- Account, Language: a signed-in student sees all three, but a language outside their plans is
+  greyed with "Not in your plan". Choosing one that is open is saved on the server first
+  (`PATCH v1/me/language`), then the app switches. A visitor can still pick any language, on the
+  phone only.
+- The app speaks the language of the account: after sign-in, and when `v1/me` answers at app
+  start (so a phone that was on English while the account is Kinyarwanda follows the account).
+  The last answer is kept per student, so the list also shows offline; a change needs the internet.
+- Until the server has answered, a student keeps the language they have. A server that does not
+  send `languages` (an older one) locks nothing and the choice stays on the phone.
+- Plans: a signed-in student cannot switch the app to a language they have no plan in, so the plans
+  screen has its own language row (Ikinyarwanda, English, Français). A language picked there shows
+  only the plans really in it (the server otherwise falls back to Kinyarwanda plans).
+- Plans can be sold in the app only, on the website only, or in both (set in the web admin). The app
+  asks `GET plans` with `x-app-platform: ANDROID`, so it receives the app and shared plans, and the
+  server refuses to sell it a website-only plan.
+- A change made elsewhere shows up by itself, with no restart or new sign-in: when an administrator gives or
+  ends a plan, or a payment is confirmed, the open app asks `GET v1/me` again when it returns to the front,
+  when the connection comes back, and every 30 seconds while it is open and in front (not at all while it is
+  in the background or when nobody is signed in). The language list and the app language follow at once. If
+  the answer is different from the last one, lessons, exams left, progress and my plan load again, and an
+  unchanged answer reloads nothing (`lib/features/profile/account_refresh.dart`, one constant for the
+  interval). Tests: `test/features/account_refresh_test.dart`.
 
 ## Tests
 
-`flutter analyze`: no issues. `flutter test`: **292 passed**. They cover the session
+`flutter analyze`: no issues. `flutter test`: **324 passed**. They cover the session
 and refresh rules, sign-in, the device limit, recovery, sign-out, my phones, plan,
 notifications, the update gate, both ways of taking an exam, online and offline, the send queue
 against a simulated server, the local database, the lesson screen, saved files,
-black text on every screen, and small screens with large text.
+the tab order and the welcome page, the Progress tab, which languages a student may use,
+the app keeping up with plans changed elsewhere, black text on every screen (a closed language too), and small screens with large text.
 
 An Android debug APK was built.
 

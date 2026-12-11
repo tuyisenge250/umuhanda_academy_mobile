@@ -22,6 +22,7 @@ import 'package:umuhanda_academy/features/exams/exam_image.dart';
 import 'package:umuhanda_academy/features/lessons/lesson_detail_repository.dart';
 import 'package:umuhanda_academy/features/lessons/lesson_files_service.dart';
 import 'package:umuhanda_academy/features/lessons/lesson_video.dart';
+import 'package:umuhanda_academy/features/profile/account_refresh.dart';
 
 import 'backend.dart';
 import 'fakes.dart';
@@ -107,6 +108,7 @@ Future<TestApp> pumpApp(
   bool animations = false,
   bool purchases = true,
   DateTime Function()? now,
+  Duration? accountRefresh,
 }) async {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       FakeAccessibilityFeatures(disableAnimations: !animations);
@@ -179,6 +181,8 @@ Future<TestApp> pumpApp(
         ),
         httpClientAdapterProvider.overrideWithValue(server.adapter),
         clockProvider.overrideWithValue(now ?? () => testNow),
+        // Off unless a test is about the app keeping up with the plans.
+        accountRefreshIntervalProvider.overrideWithValue(accountRefresh),
         linkOpenerProvider.overrideWithValue((uri) async {
           opened.add(uri);
           return linksOpen;
@@ -226,20 +230,35 @@ Future<void> settle(WidgetTester tester) async {
 Finder tab(String label) =>
     find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
 
-/// The tab that is showing: 0 home, 1 lessons, 2 exams, 3 account.
+/// The tab that is showing: 0 lessons, 1 exams, 2 progress, 3 account.
 int selectedTab(WidgetTester tester) =>
     tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex;
 
-const homeTab = 0;
-const examsTab = 2;
+const lessonsTab = 0;
+const examsTab = 1;
+const progressTab = 2;
 
+/// Opens a tab. A visitor starts on the welcome page, which has no tab bar, so
+/// they first press "Browse lessons", as a person would.
 Future<void> openTab(WidgetTester tester, String label) async {
+  if (find.byType(NavigationBar).evaluate().isEmpty) {
+    await scrollAndTap(tester, landingBrowse);
+  }
   await tester.tap(tab(label));
   await settle(tester);
 }
 
-/// The log-in button at the top of the guest home page.
+/// A student's way to buying: Account, then My plan and payments.
+Future<void> openMyPlan(WidgetTester tester) async {
+  await openTab(tester, 'Account');
+  await scrollAndTap(tester, find.text('My plan and payments'));
+}
+
+/// The log-in button at the top of the visitor's welcome page.
 final landingLogIn = find.byKey(const Key('landingLogIn'));
+
+/// The link on the welcome page that leads into the tabs.
+final landingBrowse = find.byKey(const Key('landingBrowse'));
 
 /// Requests that need a signed-in student.
 List<String> privateRequests(FakeBackend backend) => [

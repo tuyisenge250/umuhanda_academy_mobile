@@ -36,7 +36,8 @@ lib/
     synchronization/(Phase 6)
   features/
     authentication/ * repository, controller, sign-in screen
-    dashboard/      * student repository, home screen
+    dashboard/      * student repository (figures behind Account and Progress)
+    progress/       * progress tab: exam figures, lessons done
     lessons/        * repository, list screen
     profile/        * account screen
     examinations/   * placeholder
@@ -74,6 +75,7 @@ Notes:
 
 1. Sign in and keep only the token, in secure storage. Never keep the password.
 2. Tabs are open to guests. Screens with private data show a sign-in prompt.
+   A visitor starts on a welcome page that has no tabs; a student is sent to the exams.
 3. An expired token, or a 401 for the current one, ends the session and says so.
 4. Logout deletes the token. From Phase 6 it also deletes the student's
    database rows and downloads.

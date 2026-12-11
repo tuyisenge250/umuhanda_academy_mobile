@@ -6,6 +6,7 @@
   "navExams": "Exams",
   "navAccount": "Account",
   "language": "Language",
+  "languageNotInPlan": "Not in your plan",
   "pageNotFound": "Page not found",
   "logIn": "Log in",
   "logOut": "Log out",
@@ -51,7 +52,6 @@
   "loading": "Loading",
   "close": "Close",
   "sessionEnded": "Your session ended. Log in again.",
-  "greeting": "Hello",
   "streakDays": "{days}-day streak",
   "@streakDays": {
     "placeholders": {
@@ -81,7 +81,6 @@
       }
     }
   },
-  "noLessonPlan": "No lesson plan",
   "statExams": "Exams",
   "statPassed": "Passed",
   "statAverage": "Average",
@@ -550,5 +549,20 @@
       }
     }
   },
-  "errorNotAvailableYet": "Not available yet. Try later."
+  "errorNotAvailableYet": "Not available yet. Try later.",
+  "navProgress": "Progress",
+  "progressNeedsSignIn": "Log in to see your progress.",
+  "progressLessons": "Lessons done",
+  "progressLessonsCount": "{done} of {total}",
+  "landingBrowse": "Browse lessons",
+  "@progressLessonsCount": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

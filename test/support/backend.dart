@@ -43,12 +43,13 @@ Map<String, Object?> tokenPair({
   String userId = 'u1',
   String refreshToken = 'refresh-1',
   DateTime? accessExpiresAt,
+  String language = 'EN',
 }) => {
   'accessToken': fakeToken(userId: userId, expiresAt: accessExpiresAt),
   'accessTokenExpiresAt': (accessExpiresAt ?? DateTime.utc(2027)).toIso8601String(),
   'refreshToken': refreshToken,
   'refreshTokenExpiresAt': DateTime.utc(2027, 3).toIso8601String(),
-  'user': {'id': userId, 'language': 'EN', 'role': 'STUDENT', 'phone_number': '0780000000'},
+  'user': {'id': userId, 'language': language, 'role': 'STUDENT', 'phone_number': '0780000000'},
   'device': {'id': 'd1', 'status': 'ACTIVE'},
 };
 
@@ -96,6 +97,23 @@ class FakeBackend {
   /// How many times the refresh route has been called.
   int refreshes = 0;
 
+  /// The language saved on the first student's account.
+  String accountLanguage = 'EN';
+
+  /// The languages that student's plans cover. All of them unless a test narrows it.
+  List<String> allowedLanguages = ['RW', 'EN', 'FR'];
+
+  /// `v1/me` leaves `languages` out, as a server that does not manage them yet.
+  bool serverWithoutLanguages = false;
+
+  /// What `v1/me` says the student has (`entitlements`). Left out while null.
+  /// A test changes it to play an administrator giving or ending a plan.
+  Map<String, Object?>? entitlements;
+
+  /// Plans for each app language (`rw`, `en`, `fr`). When a language is not in
+  /// here the two fixed plans below are returned, whatever the language.
+  Map<String, List<Map<String, Object?>>> plansByLanguage = {};
+
   /// What the first student has paid for, changeable during a test.
   int attempts = 42;
   String phone = '0780000000';
@@ -116,10 +134,30 @@ class FakeBackend {
 
     final signedIn = options.headers.containsKey('cookie');
     return switch (path) {
-      'v1/auth/login' => success(tokenPair(userId: userId)),
-      'v1/auth/refresh' => success(
-        tokenPair(userId: userId, refreshToken: 'refresh-${++refreshes}'),
+      'v1/auth/login' => success(
+        tokenPair(userId: userId, language: accountLanguage),
       ),
+      'v1/auth/refresh' => success(
+        tokenPair(
+          userId: userId,
+          refreshToken: 'refresh-${++refreshes}',
+          language: accountLanguage,
+        ),
+      ),
+      'v1/me' => success({
+        'user': {
+          'id': userId,
+          'name': 'TEST STUDENT',
+          'phone_number': phone,
+          'language': accountLanguage,
+          'role': 'STUDENT',
+          'status': 'ACTIVE',
+        },
+        if (!serverWithoutLanguages)
+          'languages': {'current': accountLanguage, 'allowed': allowedLanguages},
+        if (entitlements != null) 'entitlements': entitlements,
+      }),
+      'v1/me/language' => _setLanguage(options),
       'v1/auth/logout' => success({'loggedOut': true}),
       'v1/auth/devices' => success({
         'currentDeviceId': 'd1',
@@ -203,10 +241,12 @@ class FakeBackend {
         },
       }),
       'plans' => success({
-        'plans': [
-          plan('p1', 'TEST DAY', 'EXAM', 1000, popular: true),
-          plan('p2', 'TEST BUNDLE', 'BUNDLE', 7000),
-        ],
+        'plans':
+            plansByLanguage[options.uri.queryParameters['locale']] ??
+            [
+              plan('p1', 'TEST DAY', 'EXAM', 1000, popular: true),
+              plan('p2', 'TEST BUNDLE', 'BUNDLE', 7000),
+            ],
       }),
       'payments/checkout' => jsonResponse({
         'success': true,
@@ -224,7 +264,7 @@ class FakeBackend {
             ? {'paid': false}
             : claimHasPassword
             ? {'paid': true, 'signedIn': false, 'reason': 'HAS_PASSWORD'}
-            : {'paid': true, 'signedIn': true, ...tokenPair(userId: claimUserId)},
+            : {'paid': true, 'signedIn': true, ...tokenPair(userId: claimUserId, language: accountLanguage)},
       ),
       'users/create_with_phone' => jsonResponse({
         'success': true,
@@ -303,6 +343,19 @@ class FakeBackend {
     'isCorrect': optionId == _right(questionId),
     'description': _why(questionId),
   };
+
+  /// What the server does when a student asks for a language: only one their
+  /// plans cover is accepted.
+  ResponseBody _setLanguage(RequestOptions o) {
+    final code = ((o.data as Map)['language'] as String).toUpperCase();
+    if (!allowedLanguages.contains(code)) {
+      return failure(403, 'LANGUAGE_NOT_IN_PLAN');
+    }
+    accountLanguage = code;
+    return success({
+      'languages': {'current': accountLanguage, 'allowed': allowedLanguages},
+    });
+  }
 
   /// The first choice stays, as on the server.
   ResponseBody _reveal(RequestOptions o) {
@@ -467,8 +520,10 @@ class FakeBackend {
     String type,
     int price, {
     bool popular = false,
+    String language = 'RW',
   }) => {
     'id': id,
+    'language': language,
     'displayName': name,
     'type': type,
     'price': price,

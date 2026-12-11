@@ -15,7 +15,10 @@ void main() {
   ) async {
     await pumpApp(tester);
 
-    for (final label in ['Ahabanza', 'Amasomo', 'Ibizamini', 'Konti']) {
+    // A visitor starts on the welcome page; its link leads into the tabs.
+    await tester.tap(landingBrowse);
+    await settle(tester);
+    for (final label in ['Amasomo', 'Ibizamini', 'Iterambere', 'Konti']) {
       expect(tab(label), findsOneWidget);
     }
     final context = tester.element(find.byType(NavigationBar));
@@ -30,7 +33,7 @@ void main() {
     await tester.tap(find.text('Français'));
     await settle(tester);
 
-    expect(tab('Accueil'), findsOneWidget);
+    expect(tab('Cours'), findsOneWidget);
     expect(app.preferences.getString('locale'), 'fr');
     expect(tester.takeException(), isNull);
   });
@@ -38,18 +41,19 @@ void main() {
   testWidgets('restores the saved language', (tester) async {
     await pumpApp(tester, saved: {'locale': 'en'});
 
-    expect(tab('Home'), findsOneWidget);
+    expect(find.text('Lessons and exams'), findsOneWidget);
+    await tester.tap(landingBrowse);
+    await settle(tester);
+    expect(tab('Lessons'), findsOneWidget);
   });
 
   testWidgets('every tab opens', (tester) async {
     await pumpApp(tester, saved: {'locale': 'en'});
 
-    for (final label in ['Lessons', 'Exams', 'Account']) {
+    for (final label in ['Lessons', 'Exams', 'Progress', 'Account']) {
       await openTab(tester, label);
       expect(find.widgetWithText(AppBar, label), findsOneWidget);
     }
-    await openTab(tester, 'Home');
-    expect(landingLogIn, findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -61,7 +65,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await pumpApp(tester);
-    for (final label in ['Amasomo', 'Ibizamini', 'Konti']) {
+    for (final label in ['Amasomo', 'Ibizamini', 'Iterambere', 'Konti']) {
       await openTab(tester, label);
     }
 
@@ -81,12 +85,14 @@ void main() {
     expect(find.byType(BrandLogo), findsOneWidget);
   });
 
-  testWidgets('a student sees the logo on the home page', (tester) async {
+  testWidgets('the tabs are in this order', (tester) async {
     await pumpApp(tester, saved: {'locale': 'en'}, token: fakeToken());
 
-    await openTab(tester, 'Home');
-
-    expect(find.byType(BrandLogo), findsOneWidget);
+    final labels = tester
+        .widgetList<NavigationDestination>(find.byType(NavigationDestination))
+        .map((d) => d.label);
+    expect(labels, ['Lessons', 'Exams', 'Progress', 'Account']);
+    expect(selectedTab(tester), examsTab, reason: 'a student starts on the exams');
   });
 
   test('all three languages define the same strings', () {

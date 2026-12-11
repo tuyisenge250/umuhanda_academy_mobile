@@ -27,13 +27,14 @@ class LocaleController extends Notifier<Locale> {
     );
   }
 
-  /// After sign-in, follows the account's language (`RW`, `EN` or `FR`) unless
-  /// the student already chose one on this phone.
+  /// The account decides the language (`RW`, `EN` or `FR`): the server keeps it
+  /// and only lets a student use the languages their plans cover. After sign-in
+  /// and whenever the server says so, the app follows it, whatever this phone
+  /// had before.
   Future<void> adoptAccountLanguage(String? accountLanguage) async {
-    if (ref.read(sharedPreferencesProvider).containsKey(_key)) return;
     final code = accountLanguage?.toLowerCase();
     for (final locale in supportedAppLocales) {
-      if (locale.languageCode == code) await select(locale);
+      if (locale.languageCode == code && locale != state) await select(locale);
     }
   }
 

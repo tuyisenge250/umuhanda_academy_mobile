@@ -1,7 +1,12 @@
 abstract final class AppRoutes {
+  /// The welcome page. It is for visitors: a signed-in student is sent on to
+  /// [signedInStart]. It is not one of the tabs.
   static const home = '/';
+
+  /// The four tabs, in the order they appear.
   static const lessons = '/lessons';
   static const exams = '/exams';
+  static const progress = '/progress';
   static const account = '/account';
 
   /// Where a signed-in student starts: after logging in, and when the app opens.

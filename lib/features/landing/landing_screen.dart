@@ -12,10 +12,11 @@ import '../../l10n/app_localizations.dart';
 import '../plans/plans_repository.dart';
 import 'hero_illustration.dart';
 
-/// The first screen for a visitor: one screen, with nothing to scroll.
+/// The first screen for a visitor: one screen, with nothing to scroll. It is
+/// not a tab, so there is no bar below it; the last link leads into the tabs.
 ///
 /// The picture takes whatever height the rest leaves, so the headline, the
-/// picture and the two buttons always fit together. Only when the phone's text
+/// picture and the buttons always fit together. Only when the phone's text
 /// size is so large that they cannot does the page scroll, rather than cut
 /// anything off.
 class LandingScreen extends ConsumerWidget {
@@ -45,7 +46,6 @@ class LandingScreen extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        bottom: false,
         child: CustomScrollView(
           slivers: [
             SliverFillRemaining(
@@ -115,6 +115,11 @@ class LandingScreen extends ConsumerWidget {
                           ),
                           icon: const Icon(Icons.assignment_outlined),
                           label: Text(l10n.planExams),
+                        ),
+                        TextButton(
+                          key: const Key('landingBrowse'),
+                          onPressed: () => context.go(AppRoutes.lessons),
+                          child: Text(l10n.landingBrowse),
                         ),
                       ],
                     ),

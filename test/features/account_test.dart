@@ -63,7 +63,7 @@ void main() {
       expect((logins.last.data as Map)['revokeDeviceId'], 'd8');
       expect((logins.first.data as Map).containsKey('revokeDeviceId'), isFalse);
       expect(selectedTab(tester), examsTab);
-      await openTab(tester, 'Home');
+      await openTab(tester, 'Account');
       expect(find.text('TEST STUDENT'), findsOneWidget);
       expect(app.tokens.session, isNotNull);
     });
@@ -377,7 +377,12 @@ void main() {
     });
 
     testWidgets('use the chosen language', (tester) async {
-      await pumpApp(tester, saved: const {'locale': 'fr'}, token: fakeToken());
+      await pumpApp(
+        tester,
+        saved: const {'locale': 'fr'},
+        token: fakeToken(),
+        backend: FakeBackend()..accountLanguage = 'FR',
+      );
 
       await openTab(tester, 'Compte');
       await scrollAndTap(tester, find.text('Notifications'));
