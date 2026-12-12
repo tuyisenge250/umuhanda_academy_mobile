@@ -138,7 +138,8 @@ MoMo PIN.
   requests do not follow redirects.
 - Logs contain method, path and status; no bodies, headers or query strings.
 - Android backup is off.
-- No secrets in the app. The only permission is internet access.
+- No secrets in the app. The only permissions are internet access and network state (to see
+  when the phone is offline); the plugin's storage and media permissions are removed.
 
 ## Design system
 

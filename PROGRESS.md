@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: 7 December 2026.
+Last updated: 11 December 2026.
 
 Payment works in the app the way it does on the website, because there is no MoMo
 API: the student dials the MoMo code and the forwarded payment SMS confirms it.
@@ -42,7 +42,7 @@ can only be taken the "Exam" way: get new ones to chat.
 | 6 Offline | Local database (Drift), send queue, saved files, offline exams. Tested; **not tried on a phone** |
 | 7 Examinations | Online and offline exams, results, history |
 | 8 Plans and payment | Plans shown read-only. In-app payment built but off |
-| 9, 10 | Release preparation not done (signing, icon, store listing) |
+| 9, 10 | Release build prepared (live server address, signing from `android/key.properties`, launcher icon, launch screen, [release guide](docs/06-release.md)). **Not done: the upload key, the real-phone check against the live site, the store listing** |
 
 ## Implemented
 
@@ -177,7 +177,12 @@ against a simulated server, the local database, the lesson screen, saved files,
 the tab order and the welcome page, the Progress tab, which languages a student may use,
 the app keeping up with plans changed elsewhere, black text on every screen (a closed language too), and small screens with large text.
 
-An Android debug APK was built.
+An Android debug APK was built. A throwaway release APK was also built (debug key, so it
+must not be published) and its file was checked: the live address `https://www.umuhandawacu.com/api`
+is inside; it is not debuggable; plain HTTP and backup are off; the only permissions are
+`INTERNET` and `ACCESS_NETWORK_STATE`; the launcher icon and launch logo are packaged; the
+native libraries are aligned for 16 KB pages. A build without `android/key.properties` stops
+on purpose.
 
 ## Not verified
 
@@ -185,7 +190,8 @@ An Android debug APK was built.
 - The YouTube video, opening a saved PDF in another app, the dialer and WhatsApp
   links, and offline use, all on a real phone.
 - Exam pictures being saved for offline use on a phone.
-- No release build: signing, icon and splash are not done.
+- The release build against the live site (`https://www.umuhandawacu.com/api`) on a real phone: the backend
+  has to be migrated and deployed first (see the release guide).
 
 ## Architecture decisions
 
@@ -208,16 +214,17 @@ An Android debug APK was built.
 - An offline exam's time limit uses the phone's clock; the server cannot check it
   (see `Umuhanda_academy/docs/modernization/README.md`).
 - No push notifications; notifications are a list inside the app.
-- Inter is not bundled. Default icon and splash screen. Release signing uses
-  debug keys.
+- Inter is not bundled.
+- The upload key is not created: a release build stops without `android/key.properties`
+  (a throwaway test build needs `ALLOW_DEBUG_SIGNED_RELEASE=1` and must not be published).
 - The Kinyarwanda and French strings written for the app need native review.
 - Some strings from the removed "exam rules" page and the "player coming soon"
   sheet are unused.
 
 ## Remaining
 
-Lesson quizzes, a real-phone pass over everything marked not verified, release
-preparation (signing, icon, splash, store listing). See
+Lesson quizzes, a real-phone pass over everything marked not verified, the upload key
+and store listing. See
 [the roadmap](docs/04-roadmap-and-risks.md).
 
 ## Backend

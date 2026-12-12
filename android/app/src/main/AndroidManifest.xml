@@ -1,6 +1,16 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Release builds need this too; the debug manifest only covers debug. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- The open_filex plugin adds these four storage and media permissions.
+         It only needs them for files outside the app's own folder, and this
+         app opens only the lesson PDFs it saved in its own folder. Google Play
+         asks for a written reason for photo and video access, so they are
+         removed here. -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove"/>
     <!-- allowBackup is off so the encrypted session token is never restored
          onto another phone, where its key would not exist. -->
     <application

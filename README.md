@@ -3,9 +3,9 @@
 Android app for Umuhanda Academy students, built with Flutter. It uses the
 existing web API and is developed separately from the web repository.
 
-Current state: home page with plans, MoMo payment, sign-in, student home, lesson
-list and account. Lessons and exams cannot be opened yet. See
-[PROGRESS.md](PROGRESS.md).
+Current state: lessons, exams (online and offline), progress, account, plans and MoMo
+payment, in Kinyarwanda, English and French. See [PROGRESS.md](PROGRESS.md); to build
+the release, see [docs/06-release.md](docs/06-release.md).
 
 ## Run
 
@@ -30,8 +30,11 @@ In VS Code, **Phone: local backend** runs the first two commands. `adb reverse` 
 the phone's `localhost:3000` reach this computer; run it again after reconnecting the cable.
 
 Without a config file, debug builds use `http://localhost:3000/api`, and profile and
-release builds use the live API. Plain HTTP works only for a local server in debug
-builds. Never put secrets in `config/`.
+release builds use the live API, `https://www.umuhandawacu.com/api`. Plain HTTP works
+only for a local server in debug builds. Never put secrets in `config/`.
+
+A release build needs the upload key (`android/key.properties`) and stops without it:
+see [docs/06-release.md](docs/06-release.md).
 
 ## Check
 
@@ -54,6 +57,7 @@ Buying from inside the app is on (MoMo code, confirmed by the payment SMS). For 
 3. [Architecture](docs/03-architecture.md)
 4. [Roadmap and risks](docs/04-roadmap-and-risks.md)
 5. [Backend proposals](docs/05-backend-proposals.md)
+6. [Release](docs/06-release.md)
 
 `docs/private/` is ignored by git and holds security findings about the backend.
 Share it only with people who can fix them.
