@@ -168,14 +168,21 @@ if the account was saved in English. A plan belongs to one language. In the app:
   unchanged answer reloads nothing (`lib/features/profile/account_refresh.dart`, one constant for the
   interval). Tests: `test/features/account_refresh_test.dart`.
 
+### The link in the SMS (12 December 2026)
+
+The link the server already sends (`/login?phone_number=…&password=…`) opens the app and signs
+the student in (`AppRoutes.loginLink`, `SignInScreen.initialPassword`, an app link in
+`AndroidManifest.xml`). A wrong or old password leaves the form filled with the error shown. A
+link never replaces an account that is signed in. See [the release guide](docs/06-release.md).
+
 ## Tests
 
-`flutter analyze`: no issues. `flutter test`: **324 passed**. They cover the session
+`flutter analyze`: no issues. `flutter test`: **329 passed**. They cover the session
 and refresh rules, sign-in, the device limit, recovery, sign-out, my phones, plan,
 notifications, the update gate, both ways of taking an exam, online and offline, the send queue
 against a simulated server, the local database, the lesson screen, saved files,
 the tab order and the welcome page, the Progress tab, which languages a student may use,
-the app keeping up with plans changed elsewhere, black text on every screen (a closed language too), and small screens with large text.
+the app keeping up with plans changed elsewhere, the link in the SMS, black text on every screen (a closed language too), and small screens with large text.
 
 An Android debug APK was built. A throwaway release APK was also built (debug key, so it
 must not be published) and its file was checked: the live address `https://www.umuhandawacu.com/api`
@@ -190,6 +197,7 @@ on purpose.
 - The YouTube video, opening a saved PDF in another app, the dialer and WhatsApp
   links, and offline use, all on a real phone.
 - Exam pictures being saved for offline use on a phone.
+- The SMS link on a real phone: it needs the website deployed with `assetlinks.json` first.
 - The release build against the live site (`https://www.umuhandawacu.com/api`) on a real phone: the backend
   has to be migrated and deployed first (see the release guide).
 
@@ -229,9 +237,9 @@ and store listing. See
 
 ## Backend
 
-The backend work is on branch `modernization/stage-3` of `Umuhanda_academy`
-(uncommitted), documented in `Umuhanda_academy/docs/modernization/`. Nothing has
-been deployed or run against the live database.
+The backend work is merged into `master` of `Umuhanda_academy` and live since
+12 December 2026, with the production database migrated. It is documented in
+`Umuhanda_academy/docs/modernization/`.
 
 ## Backend improvements needed later
 

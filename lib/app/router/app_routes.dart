@@ -12,6 +12,10 @@ abstract final class AppRoutes {
   /// Where a signed-in student starts: after logging in, and when the app opens.
   static const signedInStart = exams;
   static const signIn = '/sign-in';
+
+  /// The link in the SMS with the password. It is the website's address for
+  /// signing in, so the same link opens the app or the website.
+  static const loginLink = '/login';
   static const plans = '/plans';
   static const forgotPassword = '/forgot-password';
   static const lessonPattern = '/lesson/:id';

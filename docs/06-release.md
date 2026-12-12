@@ -71,6 +71,32 @@ purpose: the app opens only the PDFs it saved in its own folder, and Google Play
 for a written reason for photo and video access. If one of them shows up after you
 update packages, keep the `tools:node="remove"` lines.
 
+## The sign-in link in the SMS
+
+The SMS with a new password already ends with
+`https://www.umuhandawacu.com/login?phone_number=…&password=…`. With the app installed, that
+link opens the app and signs the student in. Without the app it opens the website, as before.
+A student who is already signed in stays on their own account; to use another number's link,
+sign out first.
+
+Android opens the app without asking only after it has checked
+`https://www.umuhandawacu.com/.well-known/assetlinks.json`
+(`Umuhanda_academy/public/.well-known/assetlinks.json`) against the app's signature:
+
+1. Deploy the website with that file **before** installing the app: Android checks when the
+   app is installed.
+2. The file lists one signing certificate per way the app is signed. It has the **debug key of
+   the computer that built the test APK**, so test builds work. Before launch add the SHA-256
+   of the upload key and of the Play App Signing key (Play Console, App integrity), and remove
+   the debug one.
+3. Check on a phone:
+
+```bash
+keytool -list -v -keystore ~/umuhanda-upload-key.jks -alias upload | grep SHA256
+adb shell pm verify-app-links --re-verify com.umuhandawacu.umuhanda_academy
+adb shell pm get-app-links com.umuhandawacu.umuhanda_academy   # www.umuhandawacu.com: verified
+```
+
 ## Order of the release
 
 1. **Backend first.** Migrate the production database, merge and deploy the web
@@ -85,6 +111,7 @@ update packages, keep the `tools:node="remove"` lines.
 ## Real-phone check (release build, live site, a test account)
 
 - Sign in; a wrong password shows the error; closing and reopening keeps the student signed in.
+- Sign out, then tap the link in a password SMS: the app opens and signs in by itself.
 - Lessons: the list loads, a free lesson opens and its video plays, a locked one asks to buy.
 - Exams: start one the "Exam" way and one the "Chat" way, finish both, see the result and the explanations.
 - Account: the plan and language are right; switching language follows the plan.

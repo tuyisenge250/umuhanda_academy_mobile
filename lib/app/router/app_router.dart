@@ -63,6 +63,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           initialPhone: state.extra is String ? state.extra as String : null,
         ),
       ),
+      // Tapping the link in an SMS. A visitor is signed in with it. A student
+      // who is already signed in stays on their own account: a link must not
+      // swap it.
+      GoRoute(
+        path: AppRoutes.loginLink,
+        redirect: (context, state) => _studentStart(ref),
+        builder: (context, state) {
+          // The same names the website reads.
+          final query = state.uri.queryParameters;
+          return SignInScreen(
+            // Another link starts the page again with its own details.
+            key: ValueKey(state.uri),
+            initialPhone: query['phone_number'] ?? query['phone'],
+            initialPassword: query['password'],
+          );
+        },
+      ),
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => ForgotPasswordScreen(

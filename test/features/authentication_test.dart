@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:umuhanda_academy/core/security/jwt_claims.dart';
 import 'package:umuhanda_academy/features/authentication/phone_number.dart';
@@ -7,6 +8,22 @@ import '../support/backend.dart';
 import '../support/pump_app.dart';
 
 const _english = {'locale': 'en'};
+
+/// The link the server puts in an SMS.
+String _smsLink({String phone = '0780000000', String password = 'A1B2C3'}) =>
+    'https://www.umuhandawacu.com/login?phone_number=$phone&password=$password';
+
+/// What Android tells the app when a link is tapped while it is running.
+Future<void> _tapLink(WidgetTester tester, String link) async {
+  await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+    'flutter/navigation',
+    const JSONMethodCodec().encodeMethodCall(
+      MethodCall('pushRouteInformation', {'location': link, 'state': null}),
+    ),
+    (_) {},
+  );
+  await settle(tester);
+}
 
 Future<void> _openSignIn(WidgetTester tester) async {
   await tester.tap(landingLogIn);
@@ -115,6 +132,64 @@ void main() {
       app.preferences.getKeys().map(app.preferences.get),
       isNot(contains('A1B2C3')),
     );
+  });
+
+  group('the link in the SMS', () {
+    testWidgets('opens the app and signs the student in', (tester) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = _smsLink();
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final app = await pumpApp(tester, saved: _english);
+
+      final login = app.backend.requestsTo('v1/auth/login').single;
+      final body = login.data as Map;
+      expect(body['phone_number'], '0780000000');
+      expect(body['password'], 'A1B2C3');
+      expect(login.uri.query, isEmpty);
+      expect(selectedTab(tester), examsTab);
+      expect(app.tokens.token, isNotNull);
+    });
+
+    testWidgets('signs in when the app is already open', (tester) async {
+      final app = await pumpApp(tester, saved: _english);
+
+      await _tapLink(tester, _smsLink());
+
+      expect(app.backend.requestsTo('v1/auth/login'), hasLength(1));
+      expect(selectedTab(tester), examsTab);
+    });
+
+    testWidgets('does not swap the account that is signed in', (tester) async {
+      final app = await pumpApp(tester, saved: _english, token: fakeToken());
+
+      await _tapLink(tester, _smsLink(phone: '0788888888'));
+
+      expect(app.backend.requestsTo('v1/auth/login'), isEmpty);
+      expect(selectedTab(tester), examsTab);
+    });
+
+    testWidgets('keeps the details when they are refused', (tester) async {
+      final backend = FakeBackend()
+        ..overrides['v1/auth/login'] = () =>
+            failure(401, 'INVALID_CREDENTIALS');
+      await pumpApp(tester, saved: _english, backend: backend);
+
+      await _tapLink(tester, _smsLink(password: 'OLD123'));
+
+      expect(find.text('Wrong phone number or password.'), findsOneWidget);
+      expect(find.text('0780000000'), findsOneWidget);
+      expect(backend.requestsTo('v1/auth/login'), hasLength(1));
+    });
+
+    testWidgets('without a password only opens the sign-in page', (
+      tester,
+    ) async {
+      final app = await pumpApp(tester, saved: _english);
+
+      await _tapLink(tester, 'https://www.umuhandawacu.com/login');
+
+      expect(find.byKey(const Key('phoneField')), findsOneWidget);
+      expect(app.backend.requestsTo('v1/auth/login'), isEmpty);
+    });
   });
 
   testWidgets('invalid input is caught before any request', (tester) async {

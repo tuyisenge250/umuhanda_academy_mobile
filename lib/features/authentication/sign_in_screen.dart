@@ -19,10 +19,14 @@ import 'auth_repository.dart';
 import 'phone_number.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({this.initialPhone, super.key});
+  const SignInScreen({this.initialPhone, this.initialPassword, super.key});
 
   /// Filled in after a payment, so only the password is left to type.
   final String? initialPhone;
+
+  /// From the link in an SMS. With a phone number as well, the student is
+  /// signed in at once; if that fails, both stay filled in.
+  final String? initialPassword;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -31,10 +35,21 @@ class SignInScreen extends ConsumerStatefulWidget {
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _form = GlobalKey<FormState>();
   late final _phone = TextEditingController(text: widget.initialPhone);
-  final _password = TextEditingController();
+  late final _password = TextEditingController(text: widget.initialPassword);
   bool _obscure = true;
   bool _submitting = false;
   Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialPhone != null && widget.initialPassword != null) {
+      // The form can be checked only once it is on the screen.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _submit();
+      });
+    }
+  }
 
   @override
   void dispose() {
